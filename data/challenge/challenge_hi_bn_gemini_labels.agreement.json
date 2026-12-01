@@ -1,0 +1,31 @@
+{
+  "macro_f1": 1.0,
+  "accuracy": 1.0,
+  "macro_precision": 1.0,
+  "macro_recall": 1.0,
+  "per_class_f1": {
+    "Favour": 1.0,
+    "Against": 1.0,
+    "None": 1.0
+  },
+  "confusion_matrix": [
+    [
+      29,
+      0,
+      0
+    ],
+    [
+      0,
+      20,
+      0
+    ],
+    [
+      0,
+      0,
+      15
+    ]
+  ],
+  "cohen_kappa": 1.0,
+  "n": 64,
+  "model": "gemini-3.5-flash-lite"
+}

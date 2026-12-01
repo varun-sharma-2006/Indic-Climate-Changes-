@@ -138,6 +138,8 @@ def main():
         if not os.environ.get("GEMINI_API_KEY"):
             raise SystemExit("Put your free Gemini key in .env as GEMINI_API_KEY=... (https://aistudio.google.com/apikey)")
         args.model = args.model or "gemini-3.5-flash-lite"
+        # use only the project's key: the SDK would otherwise prefer a GOOGLE_API_KEY set elsewhere on the computer
+        os.environ.pop("GOOGLE_API_KEY", None)
         client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         call = lambda text: judge_gemini(client, args.model, text)  # noqa: E731
     else:
