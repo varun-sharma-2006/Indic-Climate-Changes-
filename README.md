@@ -161,6 +161,39 @@ The test sets above are formal news sentences and 2019 tweets. To make the model
 
 **Explainability** ([results/lime/summary.md](results/lime/summary.md)): LIME shows sensible cues, e.g. ঝুঁকি / खतरा ("risk/danger") → Favour, না ("not") in "গ্লোবাল ওয়ার্মিং হচ্ছে না" → Against, प्रतिशत ("percent") in survey sentences → None.
 
+### Teacher feedback (round 3): imbalance, zero- vs few-shot LLMs, real YouTube comments
+
+**1. Handling class imbalance** (only 13% Against). MuRIL fine-tuned on translate-train data with each strategy (`src/train_transformer.py --balance ...`):
+
+| Strategy | F1 En | F1 Hi | F1 Bn | Against F1 Hi / Bn | Train time |
+|---|---|---|---|---|---|
+| **Class-weighted loss (ours)** | 0.655 | **0.662** | **0.650** | **0.608 / 0.539** | 22 min |
+| None | 0.649 | 0.662 | 0.628 | 0.587 / 0.527 | 18 min |
+| Random oversampling | 0.654 | 0.637 | 0.622 | 0.535 / 0.478 | 33 min |
+| Random undersampling | 0.647 | 0.628 | 0.592 | 0.569 / 0.475 | 8 min |
+
+Class weights are best and cost nothing extra; oversampling repeats the same Against sentences and overfits them, undersampling throws away 80% of the data. SMOTE needs fixed feature vectors, so we compared all five strategies (incl. SMOTE) with Logistic Regression on TF-IDF and on MuRIL sentence vectors ([results/imbalance_comparison.md](results/imbalance_comparison.md), `src/imbalance_experiments.py`): with TF-IDF every strategy beats doing nothing (Against F1 0.34 → 0.45–0.50) and class weights are again best; SMOTE helps but not more than class weights.
+
+**2. LLM / SLM prompting: zero-shot vs few-shot** (`src/llm_fewshot.py --model ... --shots k`, no training):
+
+| Model | Examples per label | F1 En | F1 Hi | F1 Bn |
+|---|---|---|---|---|
+| Qwen2.5-0.5B (SLM) | 0 (zero-shot) | 0.312 | 0.307 | 0.325 |
+| Qwen2.5-0.5B | 1 | 0.230 | 0.230 | 0.251 |
+| Qwen2.5-0.5B | 3 | 0.279 | 0.282 | 0.334 |
+| Qwen2.5-1.5B | 0 (zero-shot) | 0.540 | 0.377 | 0.364 |
+| Qwen2.5-1.5B | 1 | 0.510 | **0.424** | **0.384** |
+| Qwen2.5-1.5B | 3 | 0.482 | 0.372 | 0.349 |
+
+The 0.5B SLM is close to random; for 1.5B one example per label helps Hindi/Bengali, but more examples make it worse (long prompts confuse a small model). Small prompted LLMs stay far below fine-tuned MuRIL (0.66). A large LLM is much stronger: **Gemini (`gemini-3.5-flash-lite`, free tier) used as an LLM judge agrees with our labels on all 64 challenge comments** (`src/llm_judge.py`), but it needs an API and does not run on our laptop.
+
+**3. Real YouTube comments.** We collected 881 comments from 47 Hindi/Bengali climate videos (`src/collect_youtube.py`; only comment text and video id, no usernames; not redistributed) and sampled 100 Hindi + 100 Bengali + 100 romanised comments (`src/make_label_sheet.py`). Gemini labelled them as a first pass (89 Favour / 11 Against / 200 None: real comments are mostly None). Two of us are labelling them independently to build a human gold set and report inter-annotator agreement (Cohen's kappa). Against Gemini's labels for now ([results/youtube_eval.md](results/youtube_eval.md), `src/eval_youtube.py`):
+
+| Model on 300 real comments | Macro F1 | Accuracy | Romanised F1 | Against F1 |
+|---|---|---|---|---|
+| MuRIL translate-train | 0.505 | 0.673 | 0.398 | 0.167 |
+| **MuRIL Robust 2 (final)** | **0.592** | **0.733** | **0.600** | **0.316** |
+
 ### Challenges we hit (and fixes)
 | Problem | Fix |
 |---|---|
@@ -171,7 +204,7 @@ The test sets above are formal news sentences and 2019 tweets. To make the model
 | LIME split Hindi/Bengali words into letters | Whitespace tokenisation for LIME |
 
 ### Next steps (before the final evaluation)
-- Label real Hindi/Bengali YouTube comments (`src/collect_youtube.py`) and evaluate on the course test set when released.
+- Finish the human labels of the 300 YouTube comments (inter-annotator kappa, Gemini vs humans) and evaluate on the course gold set when released.
 - Transliterate romanized Hindi/Bengali to native script (IndicXlit); add sarcasm/romanized examples to training.
 - LoRA fine-tuning of a multilingual LLM; weighted ensemble tuned on validation data.
 

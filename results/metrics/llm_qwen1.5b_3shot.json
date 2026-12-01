@@ -1,0 +1,97 @@
+{
+  "experiment": "llm_qwen1.5b_3shot",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "train_langs": [
+    "prompt only"
+  ],
+  "n_test_per_lang": "all",
+  "prompt": "Claim: \"Climate change and global warming is a serious concern.\"\nDecide the stance of the text towards the claim.\nFavour = agrees that climate change / global warming is real, harmful or needs action.\nAgainst = denies, mocks or downplays climate change or the need to act on it.\nNone = neutral, unrelated, or no clear stance.\nAnswer with exactly one word: Favour, Against or None.",
+  "shots_per_label": 3,
+  "shots": "3 example(s) per label from the same language",
+  "results": {
+    "en": {
+      "macro_f1": 0.4821,
+      "accuracy": 0.5333,
+      "macro_precision": 0.609,
+      "macro_recall": 0.4895,
+      "per_class_f1": {
+        "Favour": 0.6546,
+        "Against": 0.4118,
+        "None": 0.38
+      },
+      "confusion_matrix": [
+        [
+          199,
+          6,
+          156
+        ],
+        [
+          5,
+          21,
+          48
+        ],
+        [
+          43,
+          1,
+          76
+        ]
+      ]
+    },
+    "hi": {
+      "macro_f1": 0.3724,
+      "accuracy": 0.4811,
+      "macro_precision": 0.4423,
+      "macro_recall": 0.4182,
+      "per_class_f1": {
+        "Favour": 0.6,
+        "Against": 0.1277,
+        "None": 0.3894
+      },
+      "confusion_matrix": [
+        [
+          180,
+          12,
+          169
+        ],
+        [
+          22,
+          6,
+          46
+        ],
+        [
+          37,
+          2,
+          81
+        ]
+      ]
+    },
+    "bn": {
+      "macro_f1": 0.3486,
+      "accuracy": 0.4775,
+      "macro_precision": 0.4087,
+      "macro_recall": 0.3702,
+      "per_class_f1": {
+        "Favour": 0.6215,
+        "Against": 0.1099,
+        "None": 0.3144
+      },
+      "confusion_matrix": [
+        [
+          202,
+          10,
+          149
+        ],
+        [
+          27,
+          5,
+          42
+        ],
+        [
+          60,
+          2,
+          58
+        ]
+      ]
+    }
+  }
+}

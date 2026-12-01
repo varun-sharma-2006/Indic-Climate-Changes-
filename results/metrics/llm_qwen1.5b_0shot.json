@@ -1,0 +1,97 @@
+{
+  "experiment": "llm_qwen1.5b_0shot",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "train_langs": [
+    "prompt only"
+  ],
+  "n_test_per_lang": "all",
+  "prompt": "Claim: \"Climate change and global warming is a serious concern.\"\nDecide the stance of the text towards the claim.\nFavour = agrees that climate change / global warming is real, harmful or needs action.\nAgainst = denies, mocks or downplays climate change or the need to act on it.\nNone = neutral, unrelated, or no clear stance.\nAnswer with exactly one word: Favour, Against or None.",
+  "shots_per_label": 0,
+  "shots": "zero-shot",
+  "results": {
+    "en": {
+      "macro_f1": 0.5405,
+      "accuracy": 0.6595,
+      "macro_precision": 0.5512,
+      "macro_recall": 0.5406,
+      "per_class_f1": {
+        "Favour": 0.7966,
+        "Against": 0.3846,
+        "None": 0.4404
+      },
+      "confusion_matrix": [
+        [
+          280,
+          23,
+          58
+        ],
+        [
+          11,
+          25,
+          38
+        ],
+        [
+          51,
+          8,
+          61
+        ]
+      ]
+    },
+    "hi": {
+      "macro_f1": 0.3769,
+      "accuracy": 0.6396,
+      "macro_precision": 0.4716,
+      "macro_recall": 0.3841,
+      "per_class_f1": {
+        "Favour": 0.7808,
+        "Against": 0.1895,
+        "None": 0.1605
+      },
+      "confusion_matrix": [
+        [
+          333,
+          9,
+          19
+        ],
+        [
+          55,
+          9,
+          10
+        ],
+        [
+          104,
+          3,
+          13
+        ]
+      ]
+    },
+    "bn": {
+      "macro_f1": 0.3636,
+      "accuracy": 0.6252,
+      "macro_precision": 0.4137,
+      "macro_recall": 0.3734,
+      "per_class_f1": {
+        "Favour": 0.777,
+        "Against": 0.125,
+        "None": 0.1889
+      },
+      "confusion_matrix": [
+        [
+          324,
+          11,
+          26
+        ],
+        [
+          51,
+          6,
+          17
+        ],
+        [
+          98,
+          5,
+          17
+        ]
+      ]
+    }
+  }
+}
