@@ -4,8 +4,8 @@ Used to label the YouTube comments we collect (src/collect_youtube.py), as sugge
 teacher's feedback. The LLM labels are a first pass: a sample is checked by two of us, and we
 report agreement (Cohen's kappa) between the LLM and the human labels before using them.
 
-Needs the Anthropic Python SDK (pip install anthropic) and a credential, e.g.
-    PowerShell:  $env:ANTHROPIC_API_KEY = "your-key"     (or `ant auth login`)
+Needs the Anthropic Python SDK (pip install anthropic) and a key in the project's .env file:
+    ANTHROPIC_API_KEY=sk-ant-...      (the .env file is git-ignored and never pushed)
 
 Usage:
     python src/llm_judge.py --input data/youtube/comments_to_label.csv --limit 20     # small paid test first
@@ -24,6 +24,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
+import config  # noqa: F401  (loads API keys from .env)
 from config import CLAIM, LABEL2ID, LABELS
 from data_utils import compute_metrics
 

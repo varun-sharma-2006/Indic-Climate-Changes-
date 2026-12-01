@@ -18,6 +18,14 @@ MODELS_DIR = ROOT / "models"
 # keep downloaded Hugging Face models inside the project folder (C: drive is nearly full)
 os.environ.setdefault("HF_HOME", str(ROOT / ".hf_cache"))
 
+# private API keys (YouTube, Anthropic, Hugging Face) from the git-ignored .env file in the project folder
+_env = ROOT / ".env"
+if _env.exists():
+    for _line in _env.read_text(encoding="utf8").splitlines():
+        _k, _sep, _v = _line.strip().partition("=")
+        if _sep and not _k.startswith("#") and _v.strip():
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 LABELS = ["Favour", "Against", "None"]
 LABEL2ID = {l: i for i, l in enumerate(LABELS)}
 ID2LABEL = {i: l for l, i in LABEL2ID.items()}

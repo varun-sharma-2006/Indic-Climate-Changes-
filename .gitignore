@@ -53,3 +53,6 @@ data/extra/extra_train.csv
 data/extra/extra_test.csv
 
 .pytest_cache/
+
+# private API keys (never commit)
+.env

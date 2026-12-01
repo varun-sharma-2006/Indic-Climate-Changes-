@@ -1,7 +1,7 @@
 """Collect Hindi / Bengali YouTube comments on climate videos (for our own labelled test set).
 
 Needs a free YouTube Data API v3 key:  https://developers.google.com/youtube/v3/getting-started
-    PowerShell:  $env:YT_API_KEY = "your-key"
+    put it in the project's .env file:  YT_API_KEY=AIza...   (git-ignored, never pushed)
 
 Usage:  python src/collect_youtube.py --per_query_videos 10 --max_comments 100
 Output: data/youtube/comments_to_label.csv  (fill the 'label' column with Favour / Against / None)
