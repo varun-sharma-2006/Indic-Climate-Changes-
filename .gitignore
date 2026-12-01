@@ -36,6 +36,7 @@ submissions/
 
 # collected YouTube comments (personal data) stay local
 data/youtube/*.csv
+data/youtube/*.xlsx
 
 # training logs (progress bars) and LIME html
 results/logs/
