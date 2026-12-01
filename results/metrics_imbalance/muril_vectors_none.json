@@ -1,0 +1,95 @@
+{
+  "features": "MuRIL vectors",
+  "strategy": "none",
+  "train_class_counts": {
+    "Favour": 8775,
+    "Against": 1782,
+    "None": 3051
+  },
+  "results": {
+    "en": {
+      "macro_f1": 0.6044,
+      "accuracy": 0.7297,
+      "macro_precision": 0.6512,
+      "macro_recall": 0.582,
+      "per_class_f1": {
+        "Favour": 0.832,
+        "Against": 0.4444,
+        "None": 0.5368
+      },
+      "confusion_matrix": [
+        [
+          317,
+          9,
+          35
+        ],
+        [
+          34,
+          26,
+          14
+        ],
+        [
+          50,
+          8,
+          62
+        ]
+      ]
+    },
+    "hi": {
+      "macro_f1": 0.6107,
+      "accuracy": 0.7189,
+      "macro_precision": 0.6371,
+      "macro_recall": 0.5938,
+      "per_class_f1": {
+        "Favour": 0.8173,
+        "Against": 0.5217,
+        "None": 0.4929
+      },
+      "confusion_matrix": [
+        [
+          311,
+          20,
+          30
+        ],
+        [
+          29,
+          36,
+          9
+        ],
+        [
+          60,
+          8,
+          52
+        ]
+      ]
+    },
+    "bn": {
+      "macro_f1": 0.5474,
+      "accuracy": 0.6847,
+      "macro_precision": 0.5651,
+      "macro_recall": 0.5366,
+      "per_class_f1": {
+        "Favour": 0.8058,
+        "Against": 0.3857,
+        "None": 0.4507
+      },
+      "confusion_matrix": [
+        [
+          305,
+          20,
+          36
+        ],
+        [
+          38,
+          27,
+          9
+        ],
+        [
+          53,
+          19,
+          48
+        ]
+      ]
+    }
+  }
+}

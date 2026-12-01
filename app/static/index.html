@@ -70,7 +70,8 @@
   th { background: #efe9dc; }
   tr.base td { background: #fbeee6; } tr.main td { background: #e3f1ec; font-weight: 600; }
   .mini { display: inline-block; height: 10px; background: var(--accent); border-radius: 3px; vertical-align: middle; margin-right: 6px; }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+  .card { overflow-x: auto; }  /* wide results tables scroll inside their card on a phone */
   .grid2 img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
   .stat { font-size: 28px; font-weight: 700; }
   .err { color: var(--against); font-weight: 600; margin-top: 8px; }

@@ -23,7 +23,12 @@ def main():
         if "members" in m:
             setting = "Ensemble"
         elif langs == ["prompt only"]:
-            setting = "Few-shot prompt (no training)"
+            k = m.get("shots_per_label", 1)
+            setting = "Zero-shot prompt (no training)" if k == 0 else f"Few-shot prompt, {k} per label (no training)"
+        elif m.get("balance") in ("none", "oversample", "undersample"):
+            setting = f"Translate-train, {m['balance'] if m['balance'] != 'none' else 'no class weights'}"
+        elif m.get("seed") not in (None, 42):
+            setting = f"Translate-train (seed {m['seed']})"
         elif m.get("extra_train"):
             setting = "Translate-train + romanised + SemEval/Kaggle/comments"
         elif "hr" in langs:

@@ -1,0 +1,95 @@
+{
+  "features": "TF-IDF",
+  "strategy": "oversample",
+  "train_class_counts": {
+    "Favour": 8775,
+    "Against": 8775,
+    "None": 8775
+  },
+  "results": {
+    "en": {
+      "macro_f1": 0.6002,
+      "accuracy": 0.6955,
+      "macro_precision": 0.6049,
+      "macro_recall": 0.5963,
+      "per_class_f1": {
+        "Favour": 0.7967,
+        "Against": 0.517,
+        "None": 0.487
+      },
+      "confusion_matrix": [
+        [
+          292,
+          23,
+          46
+        ],
+        [
+          28,
+          38,
+          8
+        ],
+        [
+          52,
+          12,
+          56
+        ]
+      ]
+    },
+    "hi": {
+      "macro_f1": 0.5706,
+      "accuracy": 0.6847,
+      "macro_precision": 0.5721,
+      "macro_recall": 0.5692,
+      "per_class_f1": {
+        "Favour": 0.8072,
+        "Against": 0.449,
+        "None": 0.4557
+      },
+      "confusion_matrix": [
+        [
+          293,
+          18,
+          50
+        ],
+        [
+          28,
+          33,
+          13
+        ],
+        [
+          44,
+          22,
+          54
+        ]
+      ]
+    },
+    "bn": {
+      "macro_f1": 0.5632,
+      "accuracy": 0.6865,
+      "macro_precision": 0.5761,
+      "macro_recall": 0.5542,
+      "per_class_f1": {
+        "Favour": 0.8027,
+        "Against": 0.406,
+        "None": 0.481
+      },
+      "confusion_matrix": [
+        [
+          297,
+          20,
+          44
+        ],
+        [
+          31,
+          27,
+          16
+        ],
+        [
+          51,
+          12,
+          57
+        ]
+      ]
+    }
+  }
+}

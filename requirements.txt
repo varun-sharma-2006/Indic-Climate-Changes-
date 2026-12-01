@@ -28,3 +28,5 @@ indic-transliteration>=2.3  # romanisation augmentation / robustness tests (stan
 markdown
 pytest
 pywin32; sys_platform == "win32"
+imbalanced-learn
+anthropic

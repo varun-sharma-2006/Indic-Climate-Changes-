@@ -83,6 +83,8 @@ def main():
                     help="how many times the small synthetic comment set is repeated in --extra_train")
     ap.add_argument("--init_dir", default=None,
                     help="continue training from a saved model (e.g. models/muril_tt)")
+    ap.add_argument("--balance", choices=["weights", "none", "oversample", "undersample"], default="weights",
+                    help="class imbalance handling: weighted loss (default), nothing, or random over/under-sampling of the training set")
     ap.add_argument("--save", action="store_true", help="save the best model (needed for predict.py / LIME)")
     ap.add_argument("--tag", default=None)
     args = ap.parse_args()
@@ -116,9 +118,19 @@ def main():
         model = build_model(hf_name, pooling).to(device)
     freeze_embeddings(model)
 
+    if args.balance in ("oversample", "undersample"):
+        # every class gets as many rows as the largest (oversample, with repetition) or smallest (undersample) class
+        sizes = train["y"].value_counts()
+        target = sizes.max() if args.balance == "oversample" else sizes.min()
+        train = pd.concat([g.sample(target, replace=len(g) < target, random_state=args.seed)
+                           for _, g in train.groupby("y")], ignore_index=True)
+        print(f"{args.balance}: {sizes.sort_index().tolist()} -> {target} rows per class ({len(train)} total)")
     counts = np.bincount(train["y"], minlength=len(LABELS))
-    weights = torch.tensor(len(train) / (len(LABELS) * counts), dtype=torch.float, device=device)
-    loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    if args.balance == "weights":
+        weights = torch.tensor(len(train) / (len(LABELS) * counts), dtype=torch.float, device=device)
+        loss_fn = torch.nn.CrossEntropyLoss(weight=weights)
+    else:
+        loss_fn = torch.nn.CrossEntropyLoss()
 
     train_dl = batches(train, tok, args.max_len, args.batch_size, shuffle=True)
     val_dl = batches(val, tok, args.max_len, 64, shuffle=False)
@@ -165,7 +177,7 @@ def main():
 
     save_results(tag, results, {
         "model": hf_name, "pooling": pooling, "init_dir": args.init_dir, "extra_train": args.extra_train, "repeat_synthetic": args.repeat_synthetic, "train_langs": args.train_langs, "n_train": len(train),
-        "epochs": args.epochs, "lr": args.lr, "batch_size": args.batch_size, "max_len": args.max_len,
+        "epochs": args.epochs, "lr": args.lr, "batch_size": args.batch_size, "max_len": args.max_len, "seed": args.seed, "balance": args.balance,
         "best_val_macro_f1": best_f1, "history": history, "train_minutes": round((time.time() - start) / 60, 1),
     })
 
