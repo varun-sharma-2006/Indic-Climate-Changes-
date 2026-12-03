@@ -1,13 +1,15 @@
-"""Make PDF copies of everything needed for the Round 2 evaluation, in one folder: Round2_PDFs/
+"""Make PDF copies of everything needed for the final evaluation, in one folder: Final_Submission/
 
-  1_Progress_Report_Round2.pdf          the 2-page progress report (Word -> PDF)
-  2_Round2_Complete_Documentation.pdf   checklist, guide, contributions, demo plan (Word -> PDF)
-  3_Project_Guide.pdf                   docs/PROJECT_GUIDE.md (Markdown -> HTML -> PDF with Edge)
+  1_Project_Report.pdf                  full report with architecture, flowcharts and all results (Word -> PDF)
+  2_Research_Paper.pdf                  IEEE-style research paper (Word -> PDF)
+  3_Dataset_Description.pdf             data/README.md: every dataset with download links
   4_README_GitHub_Overview.pdf          README.md, the GitHub front page
-  5_Base_Paper_Luo_Card_Jurafsky_2020.pdf
+  5_Project_Guide.pdf                   docs/PROJECT_GUIDE.md (Markdown -> HTML -> PDF with Edge or Chrome)
+  6_Progress_Report_Round2.pdf          the earlier 2-page progress report
+  7_Base_Paper_Luo_Card_Jurafsky_2020.pdf
 
-Run on Windows with Word and Edge installed:
-  python docs/make_progress_report.py ; python docs/make_round2_document.py ; python docs/make_pdfs.py
+Run on Windows with Word and Edge or Chrome installed:
+  python src/make_diagrams.py ; python docs/make_project_report.py ; python docs/make_research_paper.py ; python docs/make_pdfs.py
 """
 import shutil
 import subprocess
@@ -18,8 +20,11 @@ import win32com.client  # pywin32
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-OUT = ROOT / "Round2_PDFs"
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+OUT = ROOT / "Final_Submission"
+BROWSERS = [Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+            Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+            Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")]
+EDGE = next((b for b in BROWSERS if b.exists()), BROWSERS[0])
 
 CSS = """
 body { font-family: 'Segoe UI', 'Nirmala UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.45;
@@ -63,14 +68,17 @@ def main():
     word = win32com.client.Dispatch("Word.Application")
     word.Visible = False
     try:
-        word_to_pdf(word, DOCS / "Progress_Report_Round2.docx", OUT / "1_Progress_Report_Round2.pdf")
-        word_to_pdf(word, DOCS / "Round2_Complete_Documentation.docx", OUT / "2_Round2_Complete_Documentation.pdf")
+        word_to_pdf(word, DOCS / "Project_Report.docx", OUT / "1_Project_Report.pdf")
+        word_to_pdf(word, DOCS / "Research_Paper.docx", OUT / "2_Research_Paper.pdf")
+        word_to_pdf(word, DOCS / "Progress_Report_Round2.docx", OUT / "6_Progress_Report_Round2.pdf")
     finally:
         word.Quit()
-    shutil.copy(OUT / "1_Progress_Report_Round2.pdf", DOCS / "Progress_Report_Round2.pdf")
-    md_to_pdf(DOCS / "PROJECT_GUIDE.md", OUT / "3_Project_Guide.pdf", "Project Guide")
+    for name in ("Project_Report", "Research_Paper"):  # copies next to the .docx files too
+        shutil.copy(OUT / f"{'1' if name == 'Project_Report' else '2'}_{name}.pdf", DOCS / f"{name}.pdf")
+    md_to_pdf(ROOT / "data" / "README.md", OUT / "3_Dataset_Description.pdf", "Datasets")
     md_to_pdf(ROOT / "README.md", OUT / "4_README_GitHub_Overview.pdf", "README")
-    shutil.copy(DOCS / "Base_Paper_Luo_Card_Jurafsky_2020.pdf", OUT / "5_Base_Paper_Luo_Card_Jurafsky_2020.pdf")
+    md_to_pdf(DOCS / "PROJECT_GUIDE.md", OUT / "5_Project_Guide.pdf", "Project Guide")
+    shutil.copy(DOCS / "Base_Paper_Luo_Card_Jurafsky_2020.pdf", OUT / "7_Base_Paper_Luo_Card_Jurafsky_2020.pdf")
     for p in sorted(OUT.glob("*.pdf")):
         print(f"{p.name:45s} {p.stat().st_size / 1024:8.0f} KB")
 

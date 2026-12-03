@@ -9,6 +9,16 @@ Each text is classified as **Favour**, **Against** or **None**. Main metric: **M
 Individual responsibilities: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 **Full explanation of the project (for every team member):** [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md)
 
+### For evaluation: quick links
+| What | Where |
+|---|---|
+| **Live demo** (prediction + phone labelling app) | *link added after deployment* |
+| **Project report** (architecture, flowcharts, all results) | [Final_Submission/1_Project_Report.pdf](Final_Submission/1_Project_Report.pdf) |
+| **Research paper** (IEEE format) | [Final_Submission/2_Research_Paper.pdf](Final_Submission/2_Research_Paper.pdf) |
+| **Our dataset**: 300 real YouTube comments labelled by two of us | [data/gold/youtube_gold_300.csv](data/gold/youtube_gold_300.csv) |
+| All datasets with descriptions and download links | [data/README.md](data/README.md) |
+| All PDFs in one folder | [Final_Submission/](Final_Submission/) |
+
 > **Repository layout:** `src/` is the **Round 2 implementation** described in this README.
 > The `stance/` package, `docs/01–06`, `reports/eda/` and `data/challenge/` come from our Milestone 1 exploration.
 > That pipeline's own README is [docs/00_milestone1_pipeline.md](docs/00_milestone1_pipeline.md).
