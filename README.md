@@ -51,7 +51,7 @@ You do **not** need to download anything by hand. `python src/download_data.py` 
 | **Kaggle Twitter Climate Change Sentiment** (Edward Qian) | https://www.kaggle.com/datasets/edqian/twitter-climate-change-sentiment-dataset (manual download → `data/external/raw/twitter_sentiment_data.csv`) | 43,943 English tweets 2015–2018, human-labelled | balanced sample of 6,000 (5,400 train / 600 test) | pro → Favour, anti → Against, neutral/news → None |
 | **YouTube-style comments** (ours, synthetic) | `data/synthetic/youtube_style_comments.csv` | 184 short comments in Hindi, Bengali, romanised and English, **written with an AI assistant** and checked by us (LLM-based augmentation); any sentence similar to a test/challenge/sanity sentence was removed | 184, training only | Favour / Against / None |
 | Course dataset (when released) | from the instructor | Hindi/Bengali YouTube comments | – | Favour / Against / None |
-| Our YouTube comments (in progress) | `src/collect_youtube.py` (YouTube Data API v3) | real Hindi/Bengali comments, labelled by the team | target 500 per language | Favour / Against / None |
+| Our YouTube comments | `src/collect_youtube.py` (YouTube Data API v3) | real Hindi/Bengali comments from 47 climate videos, labelled by two of us (kappa 0.74) | 300 (100 Hindi, 100 Bengali, 100 romanised), test only | Favour / Against / None |
 
 **Splits** (identical for all three languages, so a sentence and its translations are always in the same split):
 
@@ -187,12 +187,23 @@ Class weights are best and cost nothing extra; oversampling repeats the same Aga
 
 The 0.5B SLM is close to random; for 1.5B one example per label helps Hindi/Bengali, but more examples make it worse (long prompts confuse a small model). Small prompted LLMs stay far below fine-tuned MuRIL (0.66). A large LLM is much stronger: **Gemini (`gemini-3.5-flash-lite`, free tier) used as an LLM judge agrees with our labels on all 64 challenge comments** (`src/llm_judge.py`), but it needs an API and does not run on our laptop.
 
-**3. Real YouTube comments.** We collected 881 comments from 47 Hindi/Bengali climate videos (`src/collect_youtube.py`; only comment text and video id, no usernames; not redistributed) and sampled 100 Hindi + 100 Bengali + 100 romanised comments (`src/make_label_sheet.py`). Gemini labelled them as a first pass (89 Favour / 11 Against / 200 None: real comments are mostly None). Two of us are labelling them independently to build a human gold set and report inter-annotator agreement (Cohen's kappa). Against Gemini's labels for now ([results/youtube_eval.md](results/youtube_eval.md), `src/eval_youtube.py`):
+**3. Real YouTube comments.** We collected 881 comments from 47 Hindi/Bengali climate videos (`src/collect_youtube.py`; only comment text and video id, no usernames; not redistributed) and sampled 100 Hindi + 100 Bengali + 100 romanised comments (`src/make_label_sheet.py`). Two of us (Varun, Yashika) labelled all 300 independently, then agreed a final label for each disagreement: **97 Favour / 12 Against / 191 None** (real comments are mostly None). Gemini labelled the same 300 separately as an LLM judge ([results/youtube_eval.md](results/youtube_eval.md), `src/eval_youtube.py`):
 
-| Model on 300 real comments | Macro F1 | Accuracy | Romanised F1 | Against F1 |
-|---|---|---|---|---|
-| MuRIL translate-train | 0.505 | 0.673 | 0.398 | 0.167 |
-| **MuRIL Robust 2 (final)** | **0.592** | **0.733** | **0.600** | **0.316** |
+| Agreement on 300 real comments | Accuracy | Macro F1 | Cohen's kappa |
+|---|---|---|---|
+| Annotator 1 vs Annotator 2 (humans) | 0.873 | 0.746 | 0.744 |
+| Gemini vs Annotator 1 | 0.873 | 0.764 | 0.733 |
+| Gemini vs Annotator 2 | 0.897 | 0.767 | 0.788 |
+| **Gemini vs final human label** | **0.903** | **0.807** | **0.798** |
+
+Human agreement is substantial (kappa 0.74), and Gemini agrees with the final human labels about as well as we agree with each other (kappa 0.80), so an LLM judge is a reasonable way to label more comments, with humans checking a sample. Our models against the **final human labels**:
+
+| Model on 300 real comments | Macro F1 | Accuracy | kappa | Hindi F1 | Bengali F1 | Romanised F1 | Against F1 |
+|---|---|---|---|---|---|---|---|
+| MuRIL translate-train | 0.567 | 0.723 | 0.471 | **0.574** | 0.647 | 0.426 | 0.240 |
+| **MuRIL Robust 2 (final)** | **0.587** | **0.743** | **0.500** | 0.481 | **0.707** | **0.557** | **0.256** |
+
+Real comments are harder than the translated test sets (0.59 vs 0.66). The weakest class is **Against**: only 12 of 300 comments, mostly sarcasm, and the final model over-predicts it (27 predicted). It is the main target for the next round.
 
 ### Challenges we hit (and fixes)
 | Problem | Fix |
@@ -204,7 +215,7 @@ The 0.5B SLM is close to random; for 1.5B one example per label helps Hindi/Beng
 | LIME split Hindi/Bengali words into letters | Whitespace tokenisation for LIME |
 
 ### Next steps (before the final evaluation)
-- Finish the human labels of the 300 YouTube comments (inter-annotator kappa, Gemini vs humans) and evaluate on the course gold set when released.
+- Use the 300 human-labelled YouTube comments (and Gemini-labelled extra comments, checked by us) to improve Against/sarcasm on real comments; evaluate on the course gold set when released.
 - Transliterate romanized Hindi/Bengali to native script (IndicXlit); add sarcasm/romanized examples to training.
 - LoRA fine-tuning of a multilingual LLM; weighted ensemble tuned on validation data.
 
