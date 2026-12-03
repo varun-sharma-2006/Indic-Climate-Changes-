@@ -222,7 +222,7 @@
 
 <script src="config.js"></script>
 <script>
-const API = window.API_BASE || "";  // "" = this server (laptop); on Vercel: our Hugging Face Space (config.js)
+const API = window.API_BASE || "";  // "" = this server (laptop); on Vercel: our laptop server via its Cloudflare https address (config.js)
 const $ = (id) => document.getElementById(id);
 const COLORS = { Favour: "var(--favour)", Against: "var(--against)", None: "var(--none)" };
 let INFO = null;
@@ -242,7 +242,7 @@ function el(tag, attrs = {}, text) {
 }
 
 async function loadInfo() {
-  // the free Hugging Face Space sleeps when nobody uses it; the first visit can take a minute to wake it up
+  // the model server may still be starting (or offline); retry for up to two minutes
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(API + "/api/info");
@@ -250,7 +250,7 @@ async function loadInfo() {
       INFO = await res.json();
       break;
     } catch (e) {
-      if (attempt >= 12) { $("device").textContent = "model server offline"; $("status").textContent = "Could not reach the model server. Reload the page in a minute."; throw e; }
+      if (attempt >= 12) { $("device").textContent = "model server offline"; $("status").textContent = "Could not reach the model server (it runs on our laptop during the demo). Reload the page in a minute."; throw e; }
       $("device").textContent = "waking up the model server…";
       $("status").innerHTML = '<span class="spinner"></span>Waking up the model server (first visit can take about a minute)…';
       await new Promise(r => setTimeout(r, 10000));

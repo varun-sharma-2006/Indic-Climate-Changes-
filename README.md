@@ -12,7 +12,7 @@ Individual responsibilities: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 ### For evaluation: quick links
 | What | Where |
 |---|---|
-| **Live demo** (prediction + phone labelling app) | *link added after deployment* |
+| **Live demo** (prediction + phone labelling app) | https://indic-climate-stance-three.vercel.app (the model answers while `start_public_demo.bat` runs on our laptop) |
 | **Final prediction** `input.csv` → `output_<group_id>.csv` | `python src/predict_final.py --input input.csv --group_id <id>` ([details](#final-evaluation-prediction-file)) |
 | **2-page Milestone 2 report** (datasets with links, models, methodology) | [Final_Submission/1_Milestone2_Progress_Report.pdf](Final_Submission/1_Milestone2_Progress_Report.pdf) |
 | **Technical paper** (IEEE format, 5 pages) | [Final_Submission/2_Research_Paper.pdf](Final_Submission/2_Research_Paper.pdf) |

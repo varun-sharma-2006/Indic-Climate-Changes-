@@ -391,8 +391,9 @@ def main():
 
     # ---- VII
     section_title(doc, "System and Deployment")
-    para(doc, "Fig. 3 shows the system. Training runs offline; the 916 MB model is served by a Flask API in a Docker container on a "
-              "free Hugging Face Space, and the static website on Vercel provides live prediction with a step-by-step explanation "
+    para(doc, "Fig. 3 shows the system. Training runs offline; the 916 MB model is served by a Flask API on our machine, published "
+              "through a free Cloudflare https tunnel (Vercel cannot host a model of this size and free Hugging Face Docker Spaces now "
+              "require a paid plan), and the static website on Vercel provides live prediction with a step-by-step explanation "
               "(cleaning, tokens, probabilities, word importance), batch classification of CSV files, and a mobile labelling interface that keeps the annotated file on the device. "
               "For the final evaluation, src/predict_final.py (or the batch page) reads input.csv with the columns Id and text and "
               "writes output_<group_id>.csv with the columns Id and label, keeping every Id unchanged and in the original order.")

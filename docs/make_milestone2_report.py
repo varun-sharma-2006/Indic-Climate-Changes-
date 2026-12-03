@@ -175,7 +175,8 @@ def main():
 
     # ---- 4. deployment
     heading(doc, "4. Deployment, Final Prediction and Next Steps")
-    bullet(doc, "the model API runs on a Hugging Face Space (Docker, Flask) and the web interface on Vercel: live prediction with "
+    bullet(doc, "the web interface is on Vercel and calls our Flask model API, served from our machine through a free Cloudflare "
+                "https tunnel (free Hugging Face Docker Spaces now need a paid plan): live prediction with "
                 "step-by-step explanation, CSV upload, and a phone app for labelling.", "Deployment: ")
     bullet(doc, "python src/predict_final.py --input input.csv --group_id <id> writes output_<id>.csv with the columns Id, label "
                 "(IDs unchanged and in the same order); the web interface produces the same file.", "Final prediction: ")

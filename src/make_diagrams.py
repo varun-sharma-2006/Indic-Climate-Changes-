@@ -82,13 +82,13 @@ def architecture():
     y2 = 2.3
     box(ax, 1.55, y2, 2.35, 1.5, "User", "phone or laptop\nbrowser", "user")
     box(ax, 5.05, y2, 3.6, 2.15, "Website (Vercel)", "index.html: live prediction,\nhow it works, results, batch CSV\n\nlabel.html: labelling app\n(Excel/CSV stays on the phone)", "web")
-    box(ax, 9.65, y2, 3.35, 2.15, "Model API (Hugging Face Space)", "Docker · Flask · CPU\nPOST /api/predict\nPOST /api/batch\nGET /api/info", "model", fs=9.6)
+    box(ax, 9.65, y2, 3.35, 2.15, "Model API (our laptop)", "Flask · CPU\n+ Cloudflare https tunnel\nPOST /api/predict\nPOST /api/batch\nGET /api/info", "model", fs=9.6)
     box(ax, 13.35, y2, 2.4, 2.15, "Inference", "clean text\n→ MuRIL tokenizer\n→ MuRIL + linear\n→ softmax\n→ Favour / Against / None", "model", fs=9.6)
     arrow(ax, (2.75, y2), (3.23, y2), both=True)
     arrow(ax, (6.87, y2), (7.95, y2), "HTTPS / JSON", both=True, offset=(0, 0.16))
     arrow(ax, (11.35, y2), (12.13, y2), both=True)
     arrow(ax, (13.4, 5.77), (11.0, 3.4), color=ACCENT)
-    ax.text(12.55, 4.55, "uploaded with\nscripts/deploy_space.py", ha="left", va="center", fontsize=8.2,
+    ax.text(12.55, 4.55, "started with\nstart_public_demo.bat", ha="left", va="center", fontsize=8.2,
             color=ACCENT, style="italic")
     ax.text(5.05, 0.55, "labels downloaded as Excel → src/eval_youtube.py (agreement, model scores)",
             ha="center", fontsize=8.4, color=MUTED, style="italic")

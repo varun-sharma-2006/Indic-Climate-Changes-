@@ -338,7 +338,7 @@ def main():
     table(doc, "Components of the deployed system.", ["Component", "Technology", "Role"], [
         ["Website", "HTML/JavaScript on Vercel (free)", "Prediction demo, results, batch CSV upload, labelling app"],
         ["Labelling app", "label.html + SheetJS in the browser", "Label comments on a phone; the file never leaves the device"],
-        ["Model API", "Flask in Docker on a Hugging Face Space (free CPU)", "/api/predict, /api/batch, /api/info"],
+        ["Model API", "Flask on our laptop (CPU) behind a free Cloudflare https tunnel", "/api/predict, /api/batch, /api/info"],
         ["Model", "MuRIL + mean pooling + linear layer (PyTorch)", "Favour / Against / None probabilities"],
         ["Training pipeline", "Python scripts in src/, NVIDIA RTX 2050 (4 GB)", "Data, translation, training, evaluation"],
         ["Evaluation tools", "eval_youtube.py, llm_judge.py (Gemini API)", "Human agreement, LLM judge, model scores"],
@@ -476,8 +476,9 @@ def main():
     # ---------------- 8. deployment
     heading(doc, "8. Deployment and User Interface")
     para(doc, "The trained model is 916 MB, too large for Vercel’s serverless functions, so the system is split: the website is static "
-              "on Vercel and calls the model API on a free Hugging Face Space (Docker, CPU). Both are free and need no payment card. "
-              "The free Space sleeps after 48 hours without visitors; the page then shows “waking up the model server” for about a minute.")
+              "on Vercel and calls the model API, which runs on our laptop and is published through a free Cloudflare quick tunnel "
+              "(start_public_demo.bat writes the tunnel address into the website configuration). Both are free and need no payment card; "
+              "free Hugging Face Docker Spaces now need a paid plan. The model answers only while the laptop server is running.")
     for lead, text in [
         ("Live demo: ", "for any comment, every step is shown: cleaning, script detection, sub-word tokens, class probabilities and "
          "which words drove the decision."),
@@ -519,7 +520,7 @@ def main():
         ["Poor results on informal and romanised comments", "Romanised copies, SemEval, Kaggle tweets and comment-style data"],
         ["Batch upload returned only None", "Automatic detection of the text and ID columns"],
         ["Pandas read the label “None” as an empty cell", "Read the Excel sheet with keep_default_na=False"],
-        ["Model too large for Vercel", "Static website on Vercel + model API on a Hugging Face Space"],
+        ["Model too large for Vercel; free HF Docker Spaces became paid", "Static website on Vercel + model API on our laptop via a Cloudflare tunnel"],
     ], [7.4, 9.2], center_from=9)
 
     # ---------------- 11. conclusion
