@@ -205,11 +205,13 @@
 <section class="tab" id="batch">
   <div class="card">
     <h2>Classify a whole file</h2>
-    <p class="muted">Upload a CSV of comments (up to 5,000 rows). The text column (<code>text</code>, <code>comment</code>, … or
-      the longest one) and the <code>ID</code> column are found automatically. You get back <code>ID, Predicted Label</code>,
-      the submission format for the course. Try <code>data/challenge/challenge_hi_bn.csv</code>.</p>
+    <p class="muted">Upload <code>input.csv</code> with the columns <code>Id, text</code> (up to 5,000 rows; other column names
+      such as <code>ID</code> or <code>comment</code> are found automatically). You get back <code>output_&lt;group_id&gt;.csv</code>
+      with the columns <code>Id, label</code>: the IDs exactly as in the input, in the same order.</p>
     <form id="batchform" class="row">
       <input type="file" name="file" accept=".csv" required>
+      <label class="muted">Group id <input type="text" name="group_id" id="gid" size="6" placeholder="e.g. 7"
+        style="font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)"></label>
       <select name="model" id="bmodel"></select>
       <button class="btn primary" type="submit">Predict file ▸</button>
       <span id="bstatus" class="muted"></span>
@@ -403,9 +405,10 @@ $("batchform").onsubmit = async (e) => {
   try {
     const res = await fetch(API + "/api/batch", { method: "POST", body: new FormData(e.target) });
     if (!res.ok) throw new Error((await res.json()).error || "Failed");
-    const blob = await res.blob(); const a = el("a", { href: URL.createObjectURL(blob), download: "predictions.csv" });
+    const name = `output_${($("gid").value.trim() || "group").replace(/[^\w-]/g, "")}.csv`;
+    const blob = await res.blob(); const a = el("a", { href: URL.createObjectURL(blob), download: name });
     document.body.appendChild(a); a.click(); a.remove();
-    $("bstatus").textContent = "Done: predictions.csv downloaded.";
+    $("bstatus").textContent = `Done: ${name} downloaded (${res.headers.get("X-Rows") || ""} rows).`;
   } catch (err) {
     $("bstatus").textContent = err.message === "Failed to fetch"
       ? (API ? "Error: could not reach the model server. Wait a minute, reload the page and try again."

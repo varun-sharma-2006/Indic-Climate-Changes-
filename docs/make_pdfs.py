@@ -1,15 +1,16 @@
 """Make PDF copies of everything needed for the final evaluation, in one folder: Final_Submission/
 
-  1_Project_Report.pdf                  full report with architecture, flowcharts and all results (Word -> PDF)
-  2_Research_Paper.pdf                  IEEE-style research paper (Word -> PDF)
-  3_Dataset_Description.pdf             data/README.md: every dataset with download links
-  4_README_GitHub_Overview.pdf          README.md, the GitHub front page
-  5_Project_Guide.pdf                   docs/PROJECT_GUIDE.md (Markdown -> HTML -> PDF with Edge or Chrome)
-  6_Progress_Report_Round2.pdf          the earlier 2-page progress report
-  7_Base_Paper_Luo_Card_Jurafsky_2020.pdf
+  1_Milestone2_Progress_Report.pdf      the 2-page progress report (Word -> PDF)
+  2_Model_Architecture_Block_Diagram.pdf  results/figures/diag_block.png
+  3_Dataset_Description.pdf             data/README.md: every dataset with source and download link
+  4_Dataset_Statistics.pdf              results/dataset_statistics.md: classes, languages, splits
+  5_README_GitHub_Overview.pdf          README.md: run instructions, final prediction, results
+  6_Base_Paper_Luo_Card_Jurafsky_2020.pdf
+
+The technical paper is written by the team itself (no Generative AI, as required); docs/PAPER_WRITING_KIT.md lists our facts.
 
 Run on Windows with Word and Edge or Chrome installed:
-  python src/make_diagrams.py ; python docs/make_project_report.py ; python docs/make_research_paper.py ; python docs/make_pdfs.py
+  python src/make_diagrams.py ; python src/dataset_statistics.py ; python docs/make_milestone2_report.py ; python docs/make_pdfs.py
 """
 import shutil
 import subprocess
@@ -65,20 +66,22 @@ def md_to_pdf(src: Path, dst: Path, title: str):
 
 def main():
     OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("*.pdf"):  # this folder only holds files made by this script
+        old.unlink()
     word = win32com.client.Dispatch("Word.Application")
     word.Visible = False
     try:
-        word_to_pdf(word, DOCS / "Project_Report.docx", OUT / "1_Project_Report.pdf")
-        word_to_pdf(word, DOCS / "Research_Paper.docx", OUT / "2_Research_Paper.pdf")
-        word_to_pdf(word, DOCS / "Progress_Report_Round2.docx", OUT / "6_Progress_Report_Round2.pdf")
+        word_to_pdf(word, DOCS / "Milestone2_Progress_Report.docx", OUT / "1_Milestone2_Progress_Report.pdf")
     finally:
         word.Quit()
-    for name in ("Project_Report", "Research_Paper"):  # copies next to the .docx files too
-        shutil.copy(OUT / f"{'1' if name == 'Project_Report' else '2'}_{name}.pdf", DOCS / f"{name}.pdf")
+    shutil.copy(OUT / "1_Milestone2_Progress_Report.pdf", DOCS / "Milestone2_Progress_Report.pdf")
+    from PIL import Image
+    Image.open(ROOT / "results" / "figures" / "diag_block.png").convert("RGB").save(
+        OUT / "2_Model_Architecture_Block_Diagram.pdf", resolution=200)
     md_to_pdf(ROOT / "data" / "README.md", OUT / "3_Dataset_Description.pdf", "Datasets")
-    md_to_pdf(ROOT / "README.md", OUT / "4_README_GitHub_Overview.pdf", "README")
-    md_to_pdf(DOCS / "PROJECT_GUIDE.md", OUT / "5_Project_Guide.pdf", "Project Guide")
-    shutil.copy(DOCS / "Base_Paper_Luo_Card_Jurafsky_2020.pdf", OUT / "7_Base_Paper_Luo_Card_Jurafsky_2020.pdf")
+    md_to_pdf(ROOT / "results" / "dataset_statistics.md", OUT / "4_Dataset_Statistics.pdf", "Dataset statistics")
+    md_to_pdf(ROOT / "README.md", OUT / "5_README_GitHub_Overview.pdf", "README")
+    shutil.copy(DOCS / "Base_Paper_Luo_Card_Jurafsky_2020.pdf", OUT / "6_Base_Paper_Luo_Card_Jurafsky_2020.pdf")
     for p in sorted(OUT.glob("*.pdf")):
         print(f"{p.name:45s} {p.stat().st_size / 1024:8.0f} KB")
 

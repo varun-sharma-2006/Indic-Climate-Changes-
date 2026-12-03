@@ -172,9 +172,120 @@ def model():
     save(fig, "diag_model.png")
 
 
+def block_diagram():
+    """Block diagram of the proposed model in the style of the course's sample (abbreviated blocks + legend).
+    The example and its probabilities are real: models/muril_robust2 on this Hindi comment gives
+    Favour 0.929 / Against 0.033 / None 0.038 (13 sub-word tokens)."""
+    from matplotlib.patches import FancyArrow, Rectangle
+
+    fig, ax = canvas(17.5, 7.6)
+    C = {"PP": "#dbe9f6", "TK": "#e3f1ec", "ME": "#f6e0d6", "MP": "#efe9f7", "CL": "#fff2c9", "SM": "#e7eaeb"}
+    E = {"PP": "#5b7fa8", "TK": ACCENT, "ME": WARM, "MP": "#6d5a9c", "CL": "#b08a1e", "SM": MUTED}
+    yc = 4.55
+
+    def tall(x, code, h=2.6, w=0.62):
+        ax.add_patch(Rectangle((x - w / 2, yc - h / 2), w, h, fc=C[code], ec=E[code], lw=1.6, zorder=2))
+        ax.text(x, yc, code, ha="center", va="center", fontsize=12, fontweight="bold", color=INK, rotation=0, zorder=3)
+
+    def group(x0, x1, y0, y1, label=None):
+        ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle="round,pad=0,rounding_size=0.15",
+                                    fc="none", ec="#8a9396", lw=1.2, ls=(0, (4, 3)), zorder=1))
+        if label:
+            ax.text((x0 + x1) / 2, y0 - 0.28, label, ha="center", va="top", fontsize=10, style="italic", color=INK)
+
+    def vec(x, y_top, values, colors, w=0.75, h=0.36, fmt="{:.2f}", names=None):
+        for i, (v, c) in enumerate(zip(values, colors)):
+            y = y_top - i * (h + 0.08)
+            ax.add_patch(Rectangle((x - w / 2, y - h), w, h, fc=c, ec="#4b5a5e", lw=1, zorder=2))
+            ax.text(x, y - h / 2, v if isinstance(v, str) else fmt.format(v), ha="center", va="center", fontsize=9.5, zorder=3)
+            if names:
+                ax.text(x + w / 2 + 0.08, y - h / 2, names[i], ha="left", va="center", fontsize=9, color=MUTED)
+
+    def flow(x0, x1, y=yc):
+        arrow(ax, (x0, y), (x1, y))
+
+    # input
+    ax.add_patch(FancyBboxPatch((0.25, yc - 0.95), 2.1, 1.9, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                fc="#f8f6f0", ec="#8a9396", lw=1.2, zorder=2))
+    ax.text(1.3, yc + 0.62, "Input comment", ha="center", fontsize=10, fontweight="bold", color=INK)
+    ax.text(1.3, yc + 0.02, "ग्लोबल वार्मिंग एक\nगंभीर समस्या है, हमें\nअभी कदम उठाने होंगे", ha="center", va="center",
+            fontsize=9.5, family="Nirmala UI", color=INK, linespacing=1.3)
+    ax.text(1.3, yc - 0.75, "Hindi / Bengali / romanised", ha="center", fontsize=8, color=MUTED, style="italic")
+    ax.add_patch(FancyArrow(2.42, yc, 0.42, 0, width=0.16, head_width=0.36, head_length=0.18, fc="#f2a7a0", ec="none", zorder=2))
+
+    tall(3.35, "PP")
+    flow(3.66, 4.0)
+    tall(4.3, "TK")
+    flow(4.61, 4.95)
+    # token sequence
+    group(4.98, 5.98, 2.95, 6.2, "tokens\n(n = 13, max 128)")
+    for i, c in enumerate(["#cfe3f3", "#f6d7c9", "#d9ecd9", "#efe3c1", "#e0d7f0", "#cfe3f3", "#f6d7c9"]):
+        ax.add_patch(Rectangle((5.18, 5.8 - i * 0.38), 0.6, 0.3, fc=c, ec="#4b5a5e", lw=0.8, zorder=2))
+    ax.text(5.48, 3.2, "⋮", ha="center", fontsize=12)
+    flow(6.01, 6.35)
+    # MuRIL encoder: stacked transformer layers
+    ax.add_patch(Rectangle((6.38, yc - 1.4), 0.62, 2.8, fc=C["ME"], ec=E["ME"], lw=1.6, zorder=2))
+    ax.text(6.69, yc, "ME", ha="center", va="center", fontsize=12, fontweight="bold")
+    group(7.25, 9.15, 2.95, 6.2, "hidden states H (n × 768)")
+    for k, (lab, c) in enumerate([("L1", "#f7e3c4"), ("L2", "#f2d2b6"), ("L12", "#cfe5d9")]):
+        x = 7.5 + k * 0.55
+        ax.add_patch(Rectangle((x, 3.55 + k * 0.12), 0.42, 2.2 - k * 0.24, fc=c, ec="#6b5a3a", lw=1, zorder=2 + k))
+        ax.text(x + 0.21, 3.35, lab, ha="center", fontsize=8.5, color=INK)
+    ax.text(8.32, 5.95, "12 transformer layers", ha="center", fontsize=8.2, color=MUTED)
+    flow(7.01, 7.25)
+    flow(9.18, 9.5)
+    tall(9.8, "MP")
+    flow(10.11, 10.45)
+    # sentence vector
+    group(10.48, 11.5, 2.95, 6.2, "sentence\nvector s (768)")
+    vec(10.99, 5.95, [0.12, -0.48, 0.91, "⋮", 0.05], ["#e6eef8"] * 5, w=0.72, h=0.4)
+    flow(11.53, 11.85)
+    tall(12.15, "CL")
+    flow(12.46, 12.8)
+    group(12.83, 13.83, 3.55, 5.55, "logits z (3)")
+    vec(13.33, 5.4, [2.83, -0.52, -0.39], ["#fdf1cf"] * 3, w=0.72)
+    flow(13.86, 14.15)
+    tall(14.45, "SM", h=2.0)
+    flow(14.76, 15.1)
+    group(15.13, 16.9, 3.55, 5.55, "class probabilities p")
+    vec(15.6, 5.4, [0.929, 0.033, 0.038], ["#dcefe6", "#f6e0d6", "#e7eaeb"], w=0.72, fmt="{:.3f}",
+        names=["Favour", "Against", "None"])
+    ax.text(16.02, 6.3, "argmax → Favour", ha="center", fontsize=10.5, fontweight="bold", color="#2a7f62")
+
+    # skip connection: attention mask from the tokenizer to mean pooling (padding is ignored when averaging)
+    ax.plot([4.3, 4.3, 9.8, 9.8], [yc + 1.31, 7.05, 7.05, yc + 1.31], color=INK, lw=1.3, zorder=1)
+    ax.annotate("", xy=(9.8, yc + 1.31), xytext=(9.8, yc + 1.6), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.3))
+    ax.text(7.05, 7.12, "attention mask (padding tokens are left out of the average)", ha="center", fontsize=9, style="italic")
+
+    # training-only branch
+    ax.add_patch(FancyBboxPatch((7.3, 0.25), 6.4, 1.75, boxstyle="round,pad=0,rounding_size=0.15",
+                                fc="#fbeee6", ec=WARM, lw=1.2, ls=(0, (4, 3)), zorder=1))
+    ax.text(10.5, 1.72, "Training only", ha="center", fontsize=10, fontweight="bold", color=WARM)
+    ax.text(10.5, 1.05, "class-weighted cross-entropy  L = − Σc wc · yc · log pc\n"
+                        "wc ∝ 1 / (class frequency): Against (13% of data) counts more\n"
+                        "AdamW, lr 3·10⁻⁵, batch 16, fp16 · best epoch by validation Macro F1",
+            ha="center", va="center", fontsize=8.8, color=INK, linespacing=1.4)
+    ax.plot([16.0, 16.0, 13.7], [3.3, 1.1, 1.1], color=WARM, lw=1.3)
+    ax.annotate("", xy=(6.69, yc - 1.42), xytext=(7.3, 0.7), arrowprops=dict(arrowstyle="-|>", color=WARM, lw=1.3,
+                                                                              connectionstyle="angle,angleA=180,angleB=90"))
+    ax.text(6.82, 2.12, "back-propagation (updates ME and CL)", ha="left", fontsize=8.5, color=WARM, style="italic")
+
+    # legend
+    legend = [("PP", "Preprocessing"), ("TK", "WordPiece tokenizer"),
+              ("ME", "MuRIL encoder (237M param.)"), ("MP", "Mean pooling"),
+              ("CL", "Dropout + linear 768 → 3"), ("SM", "Softmax")]
+    for i, (code, text) in enumerate(legend):
+        x, y = 0.35 + (i % 2) * 3.35, 1.75 - (i // 2) * 0.6
+        ax.add_patch(Rectangle((x, y - 0.2), 0.55, 0.4, fc=C[code], ec=E[code], lw=1.3))
+        ax.text(x + 0.275, y, code, ha="center", va="center", fontsize=9, fontweight="bold")
+        ax.text(x + 0.68, y, text, ha="left", va="center", fontsize=8.6, color=INK)
+    save(fig, "diag_block.png")
+
+
 if __name__ == "__main__":
     plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
     architecture()
     pipeline()
     gold_set()
     model()
+    block_diagram()

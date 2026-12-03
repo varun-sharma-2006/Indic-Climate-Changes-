@@ -57,3 +57,6 @@ data/extra/extra_test.csv
 
 # private API keys (never commit)
 .env
+
+# AI-written drafts: kept locally, never submitted or pushed (sir: no Generative AI for the paper)
+_ai_drafts_do_not_submit/

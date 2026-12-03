@@ -13,8 +13,10 @@ Individual responsibilities: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 | What | Where |
 |---|---|
 | **Live demo** (prediction + phone labelling app) | *link added after deployment* |
-| **Project report** (architecture, flowcharts, all results) | [Final_Submission/1_Project_Report.pdf](Final_Submission/1_Project_Report.pdf) |
-| **Research paper** (IEEE format) | [Final_Submission/2_Research_Paper.pdf](Final_Submission/2_Research_Paper.pdf) |
+| **Final prediction** `input.csv` → `output_<group_id>.csv` | `python src/predict_final.py --input input.csv --group_id <id>` ([details](#final-evaluation-prediction-file)) |
+| **2-page Milestone 2 report** (datasets with links, models, methodology) | [Final_Submission/1_Milestone2_Progress_Report.pdf](Final_Submission/1_Milestone2_Progress_Report.pdf) |
+| **Model architecture block diagram** | [results/figures/diag_block.png](results/figures/diag_block.png) |
+| Complete dataset statistics (classes, languages, splits) | [results/dataset_statistics.md](results/dataset_statistics.md) |
 | **Our dataset**: 300 real YouTube comments labelled by two of us | [data/gold/youtube_gold_300.csv](data/gold/youtube_gold_300.csv) |
 | All datasets with descriptions and download links | [data/README.md](data/README.md) |
 | All PDFs in one folder | [Final_Submission/](Final_Submission/) |
@@ -254,12 +256,30 @@ python src/llm_fewshot.py
 python src/explain_lime.py --model_dir models/xlmr_tt
 python src/summarize_results.py
 
-# unit tests for the text cleaning
+# the final model only (after download_data.py and translate.py; ~45 min on an RTX 2050)
+python src/romanize_data.py
+python src/train_transformer.py --model muril --train_langs en hi bn --epochs 6 --save                     # -> models/muril_tt
+python src/extra_data.py --kaggle_per_class 2000                                                         # SemEval + Kaggle + comments
+python src/train_transformer.py --model muril --init_dir models/muril_tt --train_langs en hi bn hr br `
+    --extra_train data/extra/extra_train.csv --repeat_synthetic 3 --epochs 2 --lr 2e-5 --save --tag muril_robust2
+
+# unit tests (preprocessing, metrics, no train/test leakage, model)
 python -m pytest tests
 ```
 
+### Final evaluation: prediction file
+The evaluation file `input.csv` has the columns `Id, text`. One command writes `output_<group_id>.csv` with the columns `Id, label`
+(labels `Favour` / `Against` / `None`); the IDs are copied unchanged and in the same order, nothing is removed or re-ordered:
+```powershell
+python src/predict_final.py --input input.csv --group_id <our group id>
+# if models/muril_robust2 is not on the computer, download it from our Hugging Face Space first:
+python src/predict_final.py --input input.csv --group_id <id> --hub_repo <hf-user>/indic-climate-stance
+```
+The same file can be made in the browser: *Batch file* tab of the web demo → choose `input.csv`, type the group id → `output_<group_id>.csv` is downloaded.
+Note: the label `None` is a class name. When reading the output with pandas use `pd.read_csv(path, keep_default_na=False)`, otherwise pandas turns "None" into an empty value.
+
 **Web demo (best for showing the teacher):** double-click `start_demo.bat` (or run `python app/server.py`), then open http://127.0.0.1:5000.
-For any comment it shows every step: raw text → each cleaning step → script detection → the sub-word tokens the model reads → class probabilities → which words drove the decision. Tabs: *How it works* (pipeline, dataset, base paper vs ours), *Results* (all experiments, charts, confusion matrices), *Batch file* (upload any CSV of comments; the text and ID columns are detected automatically, up to 5,000 rows → download `ID, Predicted Label`).
+For any comment it shows every step: raw text → each cleaning step → script detection → the sub-word tokens the model reads → class probabilities → which words drove the decision. Tabs: *How it works* (pipeline, dataset, base paper vs ours), *Results* (all experiments, charts, confusion matrices), *Batch file* (upload `input.csv` with `Id, text`, up to 5,000 rows → download `output_<group_id>.csv` with `Id, label`).
 
 **Labelling page (phone):** open `/label.html` (link "Label comments" in the demo). Open our `label_sheet.xlsx` or any CSV, pick your column (Annotator 1 / Annotator 2 / Final), and tap **Favour / Against / None**. The file never leaves the phone, progress is saved automatically, and "Download Excel" gives back the same sheet with your labels filled in. "Show model's guess" asks our model about the current comment (after you decide, so it doesn't bias you).
 
@@ -274,7 +294,7 @@ The free Space sleeps after 48 h without visitors; the first visit then takes ab
 python src/predict.py --model_dir models/muril_robust2 --text "ग्लोबल वार्मिंग एक गंभीर समस्या है"
 python src/predict.py --model_dir models/muril_tt --input test.csv --id_col ID --text_col text --output submission.csv
 ```
-The output file has the columns `ID, Predicted Label`, the format required for submission.
+(`predict.py` writes `ID, Predicted Label`; for the final evaluation use `predict_final.py` above, which writes `Id, label`.)
 
 ## 6. Repository structure
 
@@ -294,7 +314,11 @@ src/
   llm_fewshot.py         Qwen2.5 few-shot LLM baseline
   ensemble.py            probability averaging
   explain_lime.py        LIME explanations
-  predict.py             submission file / single-text demo
+  predict.py             single-text / interactive demo, generic prediction file
+  predict_final.py       final evaluation: input.csv (Id, text) -> output_<group_id>.csv (Id, label)
+  dataset_statistics.py  complete dataset statistics -> results/dataset_statistics.md
+  export_gold.py         our 300-comment YouTube gold set -> data/gold/
+  make_diagrams.py       architecture, pipeline, gold-set and block diagrams -> results/figures/
   collect_youtube.py     collect Hindi/Bengali YouTube comments for labelling
   make_label_sheet.py    sample 100 Hindi / 100 Bengali / 100 romanised comments → Excel labelling sheet
   llm_judge.py           LLM-as-a-judge labels (Gemini free tier, or Claude)

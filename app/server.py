@@ -8,7 +8,7 @@ scripts/deploy_space.py) and the pages in app/static are hosted on Vercel; CORS 
 
 API
   POST /api/predict  {"text": ..., "model": "muril_tt"}  -> every step of the pipeline + prediction + word importance
-  POST /api/batch    CSV upload (ID,text)                -> CSV download (ID, Predicted Label)
+  POST /api/batch    input.csv upload (Id, text)          -> output_<group_id>.csv (Id, label), same IDs and order
   GET  /api/info                                       -> available models, examples, results, dataset statistics
 """
 import io
@@ -204,7 +204,7 @@ def api_batch():
     if not f:
         return jsonify(error="Upload a CSV file."), 400
     try:
-        df = pd.read_csv(f, keep_default_na=False, dtype=str)
+        df = pd.read_csv(f, keep_default_na=False, dtype=str, encoding="utf-8-sig")
     except Exception as e:
         return jsonify(error=f"Could not read the CSV: {e}"), 400
     if df.empty:
@@ -220,9 +220,14 @@ def api_batch():
     if text_col is None:
         text_col = max(df.columns, key=lambda c: df[c].str.len().mean())
     preds = get_predictor(name).predict(df[text_col].tolist())
-    out = pd.DataFrame({"ID": ids.values, "Predicted Label": preds})
-    buf = io.BytesIO(out.to_csv(index=False).encode("utf-8-sig"))
-    return send_file(buf, mimetype="text/csv", as_attachment=True, download_name="predictions.csv")
+    # final evaluation format: Id, label; IDs unchanged and in the input order (same as src/predict_final.py)
+    out = pd.DataFrame({"Id": ids.values, "label": preds})
+    group = re.sub(r"[^\w-]", "", request.form.get("group_id") or "") or "group"
+    buf = io.BytesIO(out.to_csv(index=False).encode("utf-8"))
+    resp = send_file(buf, mimetype="text/csv", as_attachment=True, download_name=f"output_{group}.csv")
+    resp.headers["X-Rows"] = str(len(out))
+    resp.headers["Access-Control-Expose-Headers"] = "X-Rows"
+    return resp
 
 
 if __name__ == "__main__":
