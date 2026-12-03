@@ -195,7 +195,8 @@ def main():
     new_section(doc, 2)
 
     # ---- abstract
-    p = para(doc, "Climate change has been studied primarily through its occurrence in the United States and other developed nations. "
+    p = para(doc, "Stance on climate change has been studied primarily in English, using data from the United States and other developed "
+                  "nations. "
                   "However, many people who are concerned about this issue reside within developing countries such as India. Many of "
                   "these individuals express their thoughts regarding climate change on social media sites where they use both formal "
                   "and informal languages. They also use sarcasm when expressing their opinions. In this study we examine how people "
