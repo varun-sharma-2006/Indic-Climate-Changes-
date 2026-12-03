@@ -348,7 +348,7 @@ def main():
     heading(doc, "5. Methodology")
     figure(doc, "diag_pipeline.png", "Project pipeline, from data collection to deployment.", width=12.5)
     heading(doc, "5.1 Preprocessing", 2)
-    para(doc, "The same cleaning is used in training and in the web app: Unicode normalisation (NFKC), HTML entities decoded, URLs "
+    para(doc, "The same cleaning is used in training and in the web app: Unicode normalisation (NFC), HTML entities decoded, URLs "
               "removed, @mentions replaced by @user, hashtags split into words (#ClimateHoax → climate hoax), emojis converted to "
               "words (they often carry the stance, e.g. 😂 after a claim signals mockery), and letters repeated more than twice "
               "shortened (sooooo → soo). The web demo shows every step for any comment.")

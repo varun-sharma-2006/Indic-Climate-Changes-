@@ -67,7 +67,7 @@ Each member checks the sections below against the paper and ticks them off befor
 | Gemini 3.5 Flash-Lite | Google AI Studio (free tier) | LLM judge | labelled the 300 comments separately; compared with our labels |
 
 ## 4. Models and methodology facts
-- Preprocessing (`src/preprocess.py`): NFKC Unicode, HTML entities, URLs removed, @mentions → @user, hashtags split, emojis → words, repeated letters shortened.
+- Preprocessing (`src/preprocess.py`): NFC Unicode, HTML entities, URLs removed, @mentions → @user, hashtags split, emojis → words, repeated letters shortened.
 - Translation problems: about 0.4% of NLLB outputs repeated one word; detected and re-translated with repetition blocking.
 - Final model (`models/muril_robust2`): MuRIL base (12 layers, hidden 768, about 237M parameters) → mean pooling over tokens (attention mask) → dropout 0.1 → linear 768→3 → softmax. Max 128 tokens.
 - Why mean pooling: with the [CLS] vector MuRIL predicted only Favour (Macro F1 0.26); mean pooling → 0.66.
