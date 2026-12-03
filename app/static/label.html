@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indic Climate Stance – Label comments</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #f6f3ec; --card: #fffdf8; --ink: #12262b; --muted: #5b6b6f; --line: #e2dccf;
+    --accent: #1f6f6a; --warm: #a8431d;
+    --favour: #2a7f62; --against: #c0532b; --none: #6b7a7e;
+    --fav-bg: #dcefe6; --ag-bg: #f6e0d6; --none-bg: #e7eaeb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+  header { background: var(--ink); color: #f6f3ec; padding: 14px 18px; display: flex; align-items: center;
+           justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; }
+  header a { color: #f0a170; text-decoration: none; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  label.f { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], select { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  input[type=file] { width: 100%; font: inherit; }
+  .btn { font: inherit; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .progress { height: 10px; background: #edeae2; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .progress > span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+  .comment { font-size: 21px; line-height: 1.6; margin: 12px 0 4px; word-break: break-word; min-height: 3em; unicode-bidi: plaintext; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .choice { font: inherit; font-size: 18px; font-weight: 700; padding: 18px 6px; border-radius: 14px; cursor: pointer;
+            border: 2px solid transparent; }
+  .choice.Favour { background: var(--fav-bg); color: var(--favour); }
+  .choice.Against { background: var(--ag-bg); color: var(--against); }
+  .choice.None { background: var(--none-bg); color: var(--none); }
+  .choice.picked { border-color: currentColor; box-shadow: 0 0 0 3px rgba(0,0,0,.06) inset; }
+  .choice small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
+  .nav3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .guess { margin-top: 10px; font-size: 15px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  dl { margin: 8px 0 0; } dt { font-weight: 700; margin-top: 6px; } dd { margin: 0 0 0 0; color: var(--muted); font-size: 14px; }
+  .Favour-t { color: var(--favour); } .Against-t { color: var(--against); } .None-t { color: var(--none); }
+  .err { color: var(--against); font-weight: 600; margin-top: 8px; }
+  .done { text-align: center; padding: 26px 10px; }
+  .hidden { display: none; }
+  .kbd { font-size: 12px; color: var(--muted); }
+  @media (max-width: 420px) { .choice { font-size: 16px; padding: 16px 4px; } .comment { font-size: 19px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Label comments · Favour / Against / None</h1>
+  <a href="./">← Prediction demo</a>
+</header>
+<main>
+
+<!-- ============ SETUP ============ -->
+<section id="setup">
+  <div class="card">
+    <h2>1. Open the sheet to label</h2>
+    <div class="muted">Excel (.xlsx) or CSV with one comment per row, e.g. our <b>label_sheet.xlsx</b>.
+      The file stays on this phone: nothing is uploaded. Your labels are saved automatically while you work.</div>
+    <label class="f" for="who">Your name</label>
+    <input type="text" id="who" placeholder="e.g. Varun" autocomplete="name">
+    <label class="f" for="file">File</label>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv">
+    <div id="cols" class="hidden">
+      <label class="f" for="textcol">Column with the comment</label>
+      <select id="textcol"></select>
+      <label class="f" for="labelcol">Which column do you fill?</label>
+      <select id="labelcol"></select>
+      <div class="muted" style="margin-top:6px">Two annotators: each picks their own column and labels alone.
+        Fill “Final label (agreed)” together afterwards.</div>
+      <div class="row"><button class="btn primary" id="start">Start labelling</button><span id="resume" class="muted"></span></div>
+    </div>
+    <div class="err" id="serr"></div>
+  </div>
+  <div class="card">
+    <details open>
+      <summary>How to label (claim: “Climate change and global warming is a serious concern”)</summary>
+      <dl>
+        <dt class="Favour-t">Favour</dt><dd>Agrees climate change / global warming is real, serious, harmful, or that action is needed (“we must plant trees”).</dd>
+        <dt class="Against-t">Against</dt><dd>Denies, mocks or downplays it: hoax, exaggerated, “it is hot every year anyway”, sarcasm against it.</dd>
+        <dt class="None-t">None</dt><dd>No stance on the claim: praise for the video, politics only, unrelated, questions, greetings.</dd>
+        <dt>Remember</dt><dd>Stance is not sentiment: “I am not happy” with nothing about climate is None. Label alone, without looking at the other annotator's column.</dd>
+      </dl>
+    </details>
+  </div>
+</section>
+
+<!-- ============ LABELLING ============ -->
+<section id="work" class="hidden">
+  <div class="card">
+    <div class="meta"><span id="count"></span><span id="who2"></span></div>
+    <div class="progress"><span id="bar"></span></div>
+  </div>
+  <div class="card">
+    <div class="meta"><span id="rowid"></span><span id="lang"></span></div>
+    <div class="comment" id="comment" dir="auto"></div>
+    <div class="choices">
+      <button class="choice Favour" data-l="Favour">Favour<small>agrees · 1</small></button>
+      <button class="choice Against" data-l="Against">Against<small>denies / mocks · 2</small></button>
+      <button class="choice None" data-l="None">None<small>no stance · 3</small></button>
+    </div>
+    <div class="nav3">
+      <button class="btn" id="prev">← Back</button>
+      <button class="btn" id="next">Skip →</button>
+      <button class="btn" id="jump">Next empty</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="guessbtn">Show model's guess</button>
+      <span class="muted">Decide first, then compare, so the model doesn't bias you.</span>
+    </div>
+    <div class="guess" id="guess"></div>
+    <div class="kbd" style="margin-top:8px">Keyboard: 1 / 2 / 3 to label, ← → to move.</div>
+  </div>
+  <div class="card">
+    <h2>Save your work</h2>
+    <div class="muted">Labels are kept on this phone even if you close the page. When you finish, download the file and share it with the team.</div>
+    <div class="row">
+      <button class="btn primary" id="dlx">Download Excel</button>
+      <button class="btn" id="dlc">Download CSV</button>
+      <button class="btn" id="back">Change file</button>
+    </div>
+    <div class="muted" id="dlnote" style="margin-top:6px"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const API = window.API_BASE || "";
+const LABELS = ["Favour", "Against", "None"];
+const $ = (id) => document.getElementById(id);
+let S = null;  // { fileName, sheetNames, sheets: {name: rows[][]}, sheet, header, rows, textCol, idCol, langCol, labelCol, labels, pos, who }
+
+$("who").value = localStorage.getItem("label:who") || "";
+
+function pickCol(header, names, fallback) {
+  const low = header.map(h => String(h).trim().toLowerCase());
+  for (const n of names) { const i = low.findIndex(h => h === n || h.startsWith(n)); if (i >= 0) return i; }
+  return fallback;
+}
+
+$("file").onchange = async () => {
+  $("serr").textContent = "";
+  const f = $("file").files[0];
+  if (!f) return;
+  try {
+    const wb = f.name.toLowerCase().endsWith(".csv")
+      ? XLSX.read(await f.text(), { type: "string" })        // text() keeps Hindi/Bengali (UTF-8) intact
+      : XLSX.read(await f.arrayBuffer(), { type: "array" });
+    const sheets = {};
+    wb.SheetNames.forEach(n => sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "", raw: false }));
+    const sheet = wb.SheetNames.includes("Label these") ? "Label these" : wb.SheetNames[0];
+    const all = sheets[sheet].filter(r => r.some(c => String(c).trim() !== ""));
+    if (all.length < 2) throw new Error("The first sheet has no rows under the header.");
+    const header = all[0].map(String);
+    S = { fileName: f.name, sheetNames: wb.SheetNames, sheets, sheet, header, rows: all.slice(1) };
+    // longest average text = the comment column, unless a known name exists
+    const avg = header.map((_, j) => S.rows.reduce((a, r) => a + String(r[j] ?? "").length, 0) / S.rows.length);
+    const longest = avg.indexOf(Math.max(...avg));
+    const tc = pickCol(header, ["comment", "text", "comments", "sentence", "tweet"], longest);
+    $("textcol").innerHTML = header.map((h, j) => `<option value="${j}" ${j === tc ? "selected" : ""}>${escapeHtml(h)}</option>`).join("");
+    const who = $("who").value.trim() || "me";
+    const opts = header.map((h, j) => [j, h]).filter(([, h]) => /label/i.test(h));
+    const mine = opts.find(([, h]) => who !== "me" && h.toLowerCase().includes(who.toLowerCase()));
+    $("labelcol").innerHTML = opts.map(([j, h]) => `<option value="${j}" ${mine && mine[0] === j ? "selected" : ""}>${escapeHtml(h)}</option>`).join("")
+      + `<option value="new">New column: “Label (${escapeHtml(who)})”</option>`;
+    if (!opts.length) $("labelcol").value = "new";
+    $("cols").classList.remove("hidden");
+    showResume();
+  } catch (e) { $("serr").textContent = "Could not read the file: " + e.message; }
+};
+$("labelcol").onchange = showResume;
+
+function key() { return `label:${S.fileName}:${S.sheet}:${S.labelColName}`; }
+function labelColName() {
+  return $("labelcol").value === "new" ? `Label (${$("who").value.trim() || "me"})` : S.header[+$("labelcol").value];
+}
+function showResume() {
+  S.labelColName = labelColName();
+  const saved = JSON.parse(localStorage.getItem(key()) || "null");
+  $("resume").textContent = saved ? `Saved progress found: ${Object.keys(saved.labels).length} labelled. Start continues from there.` : "";
+}
+
+$("start").onclick = () => {
+  const who = $("who").value.trim();
+  if (!who) { $("serr").textContent = "Please type your name first."; return; }
+  localStorage.setItem("label:who", who);
+  S.who = who;
+  S.textCol = +$("textcol").value;
+  S.idCol = pickCol(S.header, ["id"], -1);
+  S.langCol = pickCol(S.header, ["language", "lang"], -1);
+  S.labelColName = labelColName();
+  if ($("labelcol").value === "new") { S.header.push(S.labelColName); S.labelCol = S.header.length - 1; }
+  else S.labelCol = +$("labelcol").value;
+  // labels already in the file count as done; saved progress on this phone overrides them
+  S.labels = {};
+  S.rows.forEach((r, i) => {
+    const v = String(r[S.labelCol] ?? "").trim(); const m = LABELS.find(l => l.toLowerCase() === v.toLowerCase());
+    if (m) S.labels[i] = m;
+  });
+  const saved = JSON.parse(localStorage.getItem(key()) || "null");
+  if (saved) Object.assign(S.labels, saved.labels);
+  S.pos = saved ? saved.pos : firstEmpty(0);
+  if (S.pos < 0) S.pos = 0;
+  $("setup").classList.add("hidden"); $("work").classList.remove("hidden");
+  $("who2").textContent = `${S.who} → “${S.labelColName}”`;
+  show();
+};
+
+function firstEmpty(from) {
+  for (let k = 0; k < S.rows.length; k++) { const i = (from + k) % S.rows.length; if (!S.labels[i]) return i; }
+  return -1;
+}
+function save() { localStorage.setItem(key(), JSON.stringify({ labels: S.labels, pos: S.pos })); }
+
+function show() {
+  const n = Object.keys(S.labels).length, N = S.rows.length;
+  $("count").textContent = `${n} / ${N} labelled`;
+  $("bar").style.width = (100 * n / N) + "%";
+  const r = S.rows[S.pos];
+  $("rowid").textContent = `Row ${S.pos + 1} of ${N}` + (S.idCol >= 0 ? ` · ${r[S.idCol]}` : "");
+  $("lang").textContent = S.langCol >= 0 ? r[S.langCol] : "";
+  $("comment").textContent = r[S.textCol];
+  document.querySelectorAll(".choice").forEach(b => b.classList.toggle("picked", S.labels[S.pos] === b.dataset.l));
+  $("prev").disabled = S.pos === 0;
+  $("guess").textContent = "";
+  $("dlnote").textContent = n < N ? `${N - n} comment${N - n === 1 ? " is" : "s are"} still empty.` : "All comments are labelled. Download the file.";
+}
+
+function choose(l) {
+  S.labels[S.pos] = l;
+  save();
+  document.querySelectorAll(".choice").forEach(b => b.classList.toggle("picked", l === b.dataset.l));
+  setTimeout(() => { if (S.pos < S.rows.length - 1) S.pos++; save(); show(); }, 180);  // short pause so you see what you picked
+}
+document.querySelectorAll(".choice").forEach(b => b.onclick = () => choose(b.dataset.l));
+$("prev").onclick = () => { if (S.pos > 0) { S.pos--; save(); show(); } };
+$("next").onclick = () => { if (S.pos < S.rows.length - 1) { S.pos++; save(); show(); } };
+$("jump").onclick = () => { const i = firstEmpty(S.pos + 1); if (i >= 0) { S.pos = i; save(); show(); } else $("dlnote").textContent = "No empty comments left."; };
+$("back").onclick = () => { $("work").classList.add("hidden"); $("setup").classList.remove("hidden"); };
+document.addEventListener("keydown", e => {
+  if ($("work").classList.contains("hidden") || e.target.tagName === "INPUT") return;
+  if (["1", "2", "3"].includes(e.key)) choose(LABELS[+e.key - 1]);
+  if (e.key === "ArrowLeft") $("prev").click();
+  if (e.key === "ArrowRight") $("next").click();
+});
+
+$("guessbtn").onclick = async () => {
+  $("guess").textContent = "Asking the model… (the first request can take a minute while the server wakes up)";
+  try {
+    const res = await fetch(API + "/api/predict", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: String(S.rows[S.pos][S.textCol]) }) });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "request failed");
+    $("guess").innerHTML = `Model (${escapeHtml(d.model)}): <b class="${d.label}-t">${d.label}</b>, ${Math.round(100 * d.probs[d.label])}% confident`;
+  } catch (e) { $("guess").textContent = "Could not reach the model server: " + e.message; }
+};
+
+function outputRows() {
+  return [S.header, ...S.rows.map((r, i) => {
+    const row = S.header.map((_, j) => r[j] ?? "");
+    row[S.labelCol] = S.labels[i] || "";
+    return row;
+  })];
+}
+function outName(ext) {
+  const base = S.fileName.replace(/\.(xlsx|xls|csv)$/i, "");
+  return `${base}_${S.who.replace(/\W+/g, "_")}.${ext}`;
+}
+$("dlx").onclick = () => {
+  const wb = XLSX.utils.book_new();
+  S.sheetNames.forEach(n => {
+    const ws = XLSX.utils.aoa_to_sheet(n === S.sheet ? outputRows() : S.sheets[n]);
+    if (n === S.sheet) ws["!cols"] = S.header.map((_, j) => ({ wch: j === S.textCol ? 80 : 22 }));
+    XLSX.utils.book_append_sheet(wb, ws, n);
+  });
+  XLSX.writeFile(wb, outName("xlsx"));
+};
+$("dlc").onclick = () => {
+  const csv = XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(outputRows()));
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });  // BOM: Excel shows Hindi/Bengali correctly
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = outName("csv");
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+</script>
+</body>
+</html>

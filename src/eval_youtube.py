@@ -33,7 +33,8 @@ def human_labels(sheet):
     path = YT / "label_sheet.xlsx"
     if not path.exists():
         return sheet
-    x = pd.read_excel(path, sheet_name="Label these", dtype=str).fillna("")
+    # keep_default_na=False: otherwise pandas reads our label "None" as an empty cell
+    x = pd.read_excel(path, sheet_name="Label these", dtype=str, keep_default_na=False)
     cols = {c: c for c in x.columns}
     a1 = next((c for c in cols if c.startswith("Annotator 1")), None)
     a2 = next((c for c in cols if c.startswith("Annotator 2")), None)
@@ -41,10 +42,7 @@ def human_labels(sheet):
     x = x.rename(columns={"ID": "id", a1: "annotator_1", a2: "annotator_2", fin: "final"})
     keep = ["id"] + [c for c in ("annotator_1", "annotator_2", "final") if c in x.columns]
     for c in keep[1:]:
-        x[c] = x[c].str.strip().str.capitalize()
-        # we only typed Favour / Against; once a column has labels, an empty cell means None
-        if x[c].isin(["Favour", "Against"]).any():
-            x[c] = x[c].replace("", "None")
+        x[c] = x[c].str.strip().str.capitalize()  # "favour " -> "Favour"; empty cells stay unlabelled
     sheet = sheet.drop(columns=[c for c in ("annotator_1", "annotator_2", "label") if c in sheet.columns])
     return sheet.merge(x[keep], on="id", how="left")
 

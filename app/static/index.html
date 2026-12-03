@@ -22,6 +22,7 @@
   nav { display: flex; gap: 4px; flex-wrap: wrap; }
   nav button { background: transparent; border: 0; color: #bfd3d2; padding: 10px 18px; font: inherit;
                font-size: 15px; cursor: pointer; border-radius: 10px 10px 0 0; }
+  nav a.navlink { color: #f0a170; padding: 10px 18px; font-size: 15px; text-decoration: none; }
   nav button.active { background: var(--bg); color: var(--ink); font-weight: 600; }
   main { max-width: 1180px; margin: 0 auto; padding: 24px 32px 60px; }
   .tab { display: none; } .tab.active { display: block; }
@@ -31,6 +32,7 @@
   textarea { width: 100%; min-height: 96px; font: inherit; font-size: 18px; padding: 12px; border-radius: 10px;
              border: 1px solid var(--line); resize: vertical; background: #fff; }
   select, .btn { font: inherit; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  select { max-width: 100%; text-overflow: ellipsis; }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; cursor: pointer; padding: 10px 22px; }
   .btn.primary:disabled { opacity: .6; cursor: wait; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
@@ -91,6 +93,7 @@
     <button data-tab="how">How it works</button>
     <button data-tab="results">Results</button>
     <button data-tab="batch">Batch file</button>
+    <a class="navlink" href="label.html">Label comments ↗</a>
   </nav>
 </header>
 
@@ -215,7 +218,9 @@
 </section>
 </main>
 
+<script src="config.js"></script>
 <script>
+const API = window.API_BASE || "";  // "" = this server (laptop); on Vercel: our Hugging Face Space (config.js)
 const $ = (id) => document.getElementById(id);
 const COLORS = { Favour: "var(--favour)", Against: "var(--against)", None: "var(--none)" };
 let INFO = null;
@@ -235,7 +240,21 @@ function el(tag, attrs = {}, text) {
 }
 
 async function loadInfo() {
-  INFO = await (await fetch("/api/info")).json();
+  // the free Hugging Face Space sleeps when nobody uses it; the first visit can take a minute to wake it up
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(API + "/api/info");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      INFO = await res.json();
+      break;
+    } catch (e) {
+      if (attempt >= 12) { $("device").textContent = "model server offline"; $("status").textContent = "Could not reach the model server. Reload the page in a minute."; throw e; }
+      $("device").textContent = "waking up the model server…";
+      $("status").innerHTML = '<span class="spinner"></span>Waking up the model server (first visit can take about a minute)…';
+      await new Promise(r => setTimeout(r, 10000));
+    }
+  }
+  $("status").textContent = "";
   $("device").textContent = INFO.device;
   for (const sel of [$("model"), $("bmodel")]) {
     Object.entries(INFO.models).forEach(([k, v]) => sel.appendChild(el("option", { value: k }, v)));
@@ -282,7 +301,7 @@ function renderResults() {
     "cm_muril_tt_bn.png": "Confusion matrix – main model, Bengali" };
   INFO.figures.forEach(f => {
     const c = el("div", { class: "card" }); c.appendChild(el("h3", {}, caps[f] || f));
-    c.appendChild(el("img", { src: "/figures/" + f, alt: caps[f] || f })); $("figs").appendChild(c);
+    c.appendChild(el("img", { src: API + "/figures/" + f, alt: caps[f] || f })); $("figs").appendChild(c);
   });
 }
 
@@ -302,7 +321,7 @@ async function analyse() {
   $("go").disabled = true;
   $("status").innerHTML = '<span class="spinner"></span>Running the model…';
   try {
-    const res = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" },
+    const res = await fetch(API + "/api/predict", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, model: $("model").value }) });
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || "Request failed");
@@ -382,14 +401,15 @@ $("batchform").onsubmit = async (e) => {
   e.preventDefault();
   $("bstatus").innerHTML = '<span class="spinner"></span>Predicting…';
   try {
-    const res = await fetch("/api/batch", { method: "POST", body: new FormData(e.target) });
+    const res = await fetch(API + "/api/batch", { method: "POST", body: new FormData(e.target) });
     if (!res.ok) throw new Error((await res.json()).error || "Failed");
     const blob = await res.blob(); const a = el("a", { href: URL.createObjectURL(blob), download: "predictions.csv" });
     document.body.appendChild(a); a.click(); a.remove();
     $("bstatus").textContent = "Done: predictions.csv downloaded.";
   } catch (err) {
     $("bstatus").textContent = err.message === "Failed to fetch"
-      ? "Error: could not reach the server. Make sure start_demo.bat is still running, reload this page (F5) and choose the file again."
+      ? (API ? "Error: could not reach the model server. Wait a minute, reload the page and try again."
+             : "Error: could not reach the server. Make sure start_demo.bat is still running, reload this page (F5) and choose the file again.")
       : "Error: " + err.message;
   }
 };

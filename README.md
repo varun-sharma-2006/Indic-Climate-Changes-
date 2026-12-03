@@ -50,7 +50,6 @@ You do **not** need to download anything by hand. `python src/download_data.py` 
 | **SemEval-2016 Task 6** (target "Climate Change is a Real Concern") | https://huggingface.co/datasets/cardiffnlp/tweet_eval (`stance_climate`) | English tweets, human-labelled | 395 train + 169 test | FAVOR / AGAINST / NONE → same |
 | **Kaggle Twitter Climate Change Sentiment** (Edward Qian) | https://www.kaggle.com/datasets/edqian/twitter-climate-change-sentiment-dataset (manual download → `data/external/raw/twitter_sentiment_data.csv`) | 43,943 English tweets 2015–2018, human-labelled | balanced sample of 6,000 (5,400 train / 600 test) | pro → Favour, anti → Against, neutral/news → None |
 | **YouTube-style comments** (ours, synthetic) | `data/synthetic/youtube_style_comments.csv` | 184 short comments in Hindi, Bengali, romanised and English, **written with an AI assistant** and checked by us (LLM-based augmentation); any sentence similar to a test/challenge/sanity sentence was removed | 184, training only | Favour / Against / None |
-| Course dataset (when released) | from the instructor | Hindi/Bengali YouTube comments | – | Favour / Against / None |
 | Our YouTube comments | `src/collect_youtube.py` (YouTube Data API v3) | real Hindi/Bengali comments from 47 climate videos, labelled by two of us (kappa 0.74) | 300 (100 Hindi, 100 Bengali, 100 romanised), test only | Favour / Against / None |
 
 **Splits** (identical for all three languages, so a sentence and its translations are always in the same split):
@@ -63,7 +62,7 @@ You do **not** need to download anything by hand. `python src/download_data.py` 
 
 Statistics and plots: `results/dataset_stats.md`, `results/figures/class_distribution.png`.
 
-> **Note on the test sets:** the Hindi and Bengali test sets are machine translations of the English test sets ("silver" data). They show how well models handle Hindi/Bengali text, but they are cleaner than real YouTube comments. Our own labelled YouTube comments and the course test set will be used for the final evaluation.
+> **Note on the test sets:** the Hindi and Bengali test sets are machine translations of the English test sets ("silver" data). They show how well models handle Hindi/Bengali text, but they are cleaner than real YouTube comments. Our 300 human-labelled real YouTube comments are the gold test set for the final evaluation (Section 4).
 
 ---
 
@@ -215,7 +214,7 @@ Real comments are harder than the translated test sets (0.59 vs 0.66). The weake
 | LIME split Hindi/Bengali words into letters | Whitespace tokenisation for LIME |
 
 ### Next steps (before the final evaluation)
-- Use the 300 human-labelled YouTube comments (and Gemini-labelled extra comments, checked by us) to improve Against/sarcasm on real comments; evaluate on the course gold set when released.
+- The 300 human-labelled YouTube comments are our **gold test set** (no course gold set will be released). Next: improve Against/sarcasm on real comments with more comments labelled by Gemini and checked by us in the phone labelling page.
 - Transliterate romanized Hindi/Bengali to native script (IndicXlit); add sarcasm/romanized examples to training.
 - LoRA fine-tuning of a multilingual LLM; weighted ensemble tuned on validation data.
 
@@ -252,6 +251,14 @@ python -m pytest tests
 **Web demo (best for showing the teacher):** double-click `start_demo.bat` (or run `python app/server.py`), then open http://127.0.0.1:5000.
 For any comment it shows every step: raw text → each cleaning step → script detection → the sub-word tokens the model reads → class probabilities → which words drove the decision. Tabs: *How it works* (pipeline, dataset, base paper vs ours), *Results* (all experiments, charts, confusion matrices), *Batch file* (upload any CSV of comments; the text and ID columns are detected automatically, up to 5,000 rows → download `ID, Predicted Label`).
 
+**Labelling page (phone):** open `/label.html` (link "Label comments" in the demo). Open our `label_sheet.xlsx` or any CSV, pick your column (Annotator 1 / Annotator 2 / Final), and tap **Favour / Against / None**. The file never leaves the phone, progress is saved automatically, and "Download Excel" gives back the same sheet with your labels filled in. "Show model's guess" asks our model about the current comment (after you decide, so it doesn't bias you).
+
+**Online version (free, no card):** the website (`app/static`) is on **Vercel**, and the model API runs on a free **Hugging Face Space** (Vercel can't run a 916 MB model).
+1. Put a free Hugging Face *Write* token in `.env` as `HF_TOKEN=...` (https://huggingface.co/settings/tokens).
+2. `python scripts/deploy_space.py` uploads the API and `models/muril_robust2` to the Space and writes its address into `app/static/config.js`. Commit and push.
+3. On https://vercel.com (sign in with GitHub, Hobby plan): *Add New → Project →* import this repository, set **Root Directory = `app/static`**, framework *Other*, and deploy. Every push redeploys.
+The free Space sleeps after 48 h without visitors; the first visit then takes about a minute to wake it, and the page says so while it waits.
+
 **Demo / prediction:**
 ```powershell
 python src/predict.py --model_dir models/muril_robust2 --text "ग्लोबल वार्मिंग एक गंभीर समस्या है"
@@ -279,6 +286,11 @@ src/
   explain_lime.py        LIME explanations
   predict.py             submission file / single-text demo
   collect_youtube.py     collect Hindi/Bengali YouTube comments for labelling
+  make_label_sheet.py    sample 100 Hindi / 100 Bengali / 100 romanised comments → Excel labelling sheet
+  llm_judge.py           LLM-as-a-judge labels (Gemini free tier, or Claude)
+  eval_youtube.py        human agreement, Gemini vs humans, models on the 300 real comments
+app/                     web demo (server.py) + static pages: index.html (prediction), label.html (labelling)
+deploy/hf_space/         Dockerfile for the Hugging Face Space that hosts the model API
   summarize_results.py   results table and comparison chart
   models.py              [CLS] / mean-pooling classifiers (mean pooling used for MuRIL)
   error_analysis.py      errors by language, dataset and class

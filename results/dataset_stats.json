@@ -1,0 +1,17 @@
+{
+  "splits": {
+    "train": 4536,
+    "val": 539,
+    "test": 555
+  },
+  "labels": {
+    "Favour": 3640,
+    "Against": 730,
+    "None": 1260
+  },
+  "sources": {
+    "GWSD": 2050,
+    "ClimateStance": 3580
+  },
+  "total": 5630
+}

@@ -1,7 +1,10 @@
 """Web demo: shows step by step how our model classifies a comment.
 
 Run:   python app/server.py
-Open:  http://127.0.0.1:5000
+Open:  http://127.0.0.1:5000          (label.html: phone-friendly labelling page)
+
+Online: the same server runs on a free Hugging Face Space (Dockerfile in deploy/hf_space,
+scripts/deploy_space.py) and the pages in app/static are hosted on Vercel; CORS below lets them call it.
 
 API
   POST /api/predict  {"text": ..., "model": "muril_tt"}  -> every step of the pipeline + prediction + word importance
@@ -87,9 +90,24 @@ def detect_script(text):
     return {"main": main, "shares": {k: round(100 * v / total) for k, v in counts.items() if v}, "note": note}
 
 
+@app.after_request
+def allow_other_sites(resp):
+    """CORS: the website on Vercel calls this API on another domain (the Hugging Face Space)."""
+    if request.path.startswith(("/api/", "/figures/")):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return resp
+
+
 @app.get("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
+
+
+@app.get("/<any('config.js', 'label.html', 'label'):name>")
+def static_page(name):
+    return send_from_directory(app.static_folder, "label.html" if name == "label" else name)
 
 
 @app.get("/figures/<path:name>")
@@ -121,13 +139,18 @@ def info():
                 else "en" if tag.endswith("_en") else "tt")
         results.append({"tag": tag, "name": names[tag], "setting": settings[kind],
                         **{lang: r[lang]["macro_f1"] for lang in ("en", "hi", "bn")}})
-    en = pd.read_csv(PROCESSED_DIR / "english.csv", keep_default_na=False)
-    stats = {
-        "splits": {s: int((en["split"] == s).sum()) for s in ("train", "val", "test")},
-        "labels": {l: int((en["label"] == l).sum()) for l in LABELS},
-        "sources": {s: int((en["source"] == s).sum()) for s in en["source"].unique()},
-        "total": len(en),
-    }
+    stats_file = ROOT / "results" / "dataset_stats.json"  # saved here so the online server needs no dataset
+    if (PROCESSED_DIR / "english.csv").exists():
+        en = pd.read_csv(PROCESSED_DIR / "english.csv", keep_default_na=False)
+        stats = {
+            "splits": {s: int((en["split"] == s).sum()) for s in ("train", "val", "test")},
+            "labels": {l: int((en["label"] == l).sum()) for l in LABELS},
+            "sources": {s: int((en["source"] == s).sum()) for s in en["source"].unique()},
+            "total": len(en),
+        }
+        stats_file.write_text(json.dumps(stats, indent=2), encoding="utf8")
+    else:
+        stats = json.loads(stats_file.read_text(encoding="utf8"))
     figs = [f for f in ("model_comparison.png", "class_distribution.png", "length_distribution.png",
                         "cm_muril_tt_hi.png", "cm_muril_tt_bn.png") if (FIG_DIR / f).exists()]
     return jsonify(models=models, examples=EXAMPLES, results=results, stats=stats, figures=figs,
@@ -205,9 +228,11 @@ def api_batch():
 if __name__ == "__main__":
     print("Loading the main model ...")
     get_predictor(default_model())
-    print("Open http://127.0.0.1:5000 in your browser")
+    import os
+    host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", 5000))  # Space: 0.0.0.0:7860
+    print(f"Open http://127.0.0.1:{port} in your browser")
     if "--open" in sys.argv:  # used by start_demo.bat: open the browser once the model is loaded
         import threading
         import webbrowser
         threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host=host, port=port, debug=False, threaded=True)
