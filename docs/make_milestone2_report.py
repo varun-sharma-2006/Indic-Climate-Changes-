@@ -182,8 +182,9 @@ def main():
     bullet(doc, "improve Against and sarcasm on real comments with more LLM-assisted, human-checked labels; prepare the technical "
                 "paper.", "Next steps: ")
 
-    p = para(doc, "We used an AI assistant (Claude) to help with code and to generate the 184 comment-style training examples "
-                  "(disclosed above), and Gemini as an LLM judge; all experiments and annotations were done and checked by the team.",
+    p = para(doc, "As allowed by the guidelines, we used Generative AI (Claude) to help with code, to generate the 184 comment-style "
+                  "training examples (disclosed above) and to draft this report, and Gemini as an LLM judge. All experiments and "
+                  "annotations were done by the team, and every number here was checked against our results files.",
              "Use of AI tools: ", size=8)
     p.runs[0].font.size = Pt(8)
     for ref in ["[1] Luo, Card, Jurafsky. Detecting Stance in Media on Global Warming. Findings of EMNLP 2020.",

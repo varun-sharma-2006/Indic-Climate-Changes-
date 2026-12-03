@@ -15,6 +15,7 @@ Individual responsibilities: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 | **Live demo** (prediction + phone labelling app) | *link added after deployment* |
 | **Final prediction** `input.csv` → `output_<group_id>.csv` | `python src/predict_final.py --input input.csv --group_id <id>` ([details](#final-evaluation-prediction-file)) |
 | **2-page Milestone 2 report** (datasets with links, models, methodology) | [Final_Submission/1_Milestone2_Progress_Report.pdf](Final_Submission/1_Milestone2_Progress_Report.pdf) |
+| **Technical paper** (IEEE format, 5 pages) | [Final_Submission/2_Research_Paper.pdf](Final_Submission/2_Research_Paper.pdf) |
 | **Model architecture block diagram** | [results/figures/diag_block.png](results/figures/diag_block.png) |
 | Complete dataset statistics (classes, languages, splits) | [results/dataset_statistics.md](results/dataset_statistics.md) |
 | **Our dataset**: 300 real YouTube comments labelled by two of us | [data/gold/youtube_gold_300.csv](data/gold/youtube_gold_300.csv) |
@@ -271,7 +272,7 @@ python -m pytest tests
 The evaluation file `input.csv` has the columns `Id, text`. One command writes `output_<group_id>.csv` with the columns `Id, label`
 (labels `Favour` / `Against` / `None`); the IDs are copied unchanged and in the same order, nothing is removed or re-ordered:
 ```powershell
-python src/predict_final.py --input input.csv --group_id <our group id>
+python src/predict_final.py --input input.csv --group_id 1        # our Project ID is 1 -> output_1.csv
 # if models/muril_robust2 is not on the computer, download it from our Hugging Face Space first:
 python src/predict_final.py --input input.csv --group_id <id> --hub_repo <hf-user>/indic-climate-stance
 ```

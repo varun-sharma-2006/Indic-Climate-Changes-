@@ -1,16 +1,11 @@
-# Technical paper: writing kit for the team
+# Technical paper: fact-check list
 
-Sir's rules: **at most 6 pages, research-paper format, written by us without Generative AI**, plagiarism-free.
-This file is **not text to copy**. It lists our real facts, numbers, tables and figures so that we write every sentence ourselves.
-All numbers come from the scripts in this repository; the file named after each item is the source.
-
-Suggested split (each person writes their own sections, then one person merges and checks the 6-page limit):
-- **Varun**: Abstract, Introduction, Dataset (creation, annotation, statistics, external data), Deployment
-- **Yashika**: Preprocessing, baselines, evaluation and results, imbalance study, error analysis
-- **Priyanshu**: Transformer models, final model architecture, training details, LLM experiments
-- **Advay** (if available): Related work, conclusion, references
-
----
+The course guidelines allow Generative AI to help draft the paper **if the team checks every claim, number and technical
+detail against our actual work**. This file lists every fact used in `docs/Research_Paper.docx` with the file it comes from.
+Each member checks the sections below against the paper and ticks them off before submission:
+- **Varun**: dataset creation, annotation scheme, statistics, external data, deployment (sections 3 and 4 below)
+- **Yashika**: preprocessing, baselines, imbalance and evaluation results (section 5)
+- **Priyanshu**: models, final model architecture, training details, LLM experiments (sections 4 and 5)
 
 ## 1. Section outline (IEEE two-column, Times New Roman 10 pt)
 1. Title, authors, affiliation, abstract (150–200 words), index terms
