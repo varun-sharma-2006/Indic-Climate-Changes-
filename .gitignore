@@ -60,3 +60,6 @@ data/extra/extra_test.csv
 
 # old drafts, kept locally only
 _ai_drafts_do_not_submit/
+
+# Cloudflare tunnel binary (download, see scripts/public_demo.py)
+tools/

@@ -273,8 +273,6 @@ The evaluation file `input.csv` has the columns `Id, text`. One command writes `
 (labels `Favour` / `Against` / `None`); the IDs are copied unchanged and in the same order, nothing is removed or re-ordered:
 ```powershell
 python src/predict_final.py --input input.csv --group_id 1        # our Project ID is 1 -> output_1.csv
-# if models/muril_robust2 is not on the computer, download it from our Hugging Face Space first:
-python src/predict_final.py --input input.csv --group_id <id> --hub_repo <hf-user>/indic-climate-stance
 ```
 The same file can be made in the browser: *Batch file* tab of the web demo → choose `input.csv`, type the group id → `output_<group_id>.csv` is downloaded.
 Note: the label `None` is a class name. When reading the output with pandas use `pd.read_csv(path, keep_default_na=False)`, otherwise pandas turns "None" into an empty value.
@@ -284,11 +282,15 @@ For any comment it shows every step: raw text → each cleaning step → script 
 
 **Labelling page (phone):** open `/label.html` (link "Label comments" in the demo). Open our `label_sheet.xlsx` or any CSV, pick your column (Annotator 1 / Annotator 2 / Final), and tap **Favour / Against / None**. The file never leaves the phone, progress is saved automatically, and "Download Excel" gives back the same sheet with your labels filled in. "Show model's guess" asks our model about the current comment (after you decide, so it doesn't bias you).
 
-**Online version (free, no card):** the website (`app/static`) is on **Vercel**, and the model API runs on a free **Hugging Face Space** (Vercel can't run a 916 MB model).
-1. Put a free Hugging Face *Write* token in `.env` as `HF_TOKEN=...` (https://huggingface.co/settings/tokens).
-2. `python scripts/deploy_space.py` uploads the API and `models/muril_robust2` to the Space and writes its address into `app/static/config.js`. Commit and push.
-3. On https://vercel.com (sign in with GitHub, Hobby plan): *Add New → Project →* import this repository, set **Root Directory = `app/static`**, framework *Other*, and deploy. Every push redeploys.
-The free Space sleeps after 48 h without visitors; the first visit then takes about a minute to wake it, and the page says so while it waits.
+**Online version (free, no card):** the website (`app/static`) is on **Vercel**; the model runs on our laptop and is
+reached through a free **Cloudflare quick tunnel** (Vercel can't run a 916 MB model, and free Hugging Face Docker Spaces
+now need a paid plan).
+1. Double-click `start_public_demo.bat` (or `python scripts/public_demo.py`). It starts the model server, opens a tunnel
+   (`https://<random>.trycloudflare.com`), writes that address into `app/static/config.js` and pushes it, so Vercel redeploys.
+   Needs `tools/cloudflared.exe` (download `cloudflared-windows-amd64.exe` from https://github.com/cloudflare/cloudflared/releases).
+2. On https://vercel.com (sign in with GitHub, Hobby plan): *Add New → Project →* import this repository, set
+   **Root Directory = `app/static`**, framework *Other*, and deploy. Every push redeploys.
+The model is online only while that window is open; the tunnel address changes at each start (the script updates it).
 
 **Demo / prediction:**
 ```powershell
@@ -325,7 +327,7 @@ src/
   llm_judge.py           LLM-as-a-judge labels (Gemini free tier, or Claude)
   eval_youtube.py        human agreement, Gemini vs humans, models on the 300 real comments
 app/                     web demo (server.py) + static pages: index.html (prediction), label.html (labelling)
-deploy/hf_space/         Dockerfile for the Hugging Face Space that hosts the model API
+deploy/hf_space/         Dockerfile for a Hugging Face Space (alternative host; needs a paid HF plan now)
   summarize_results.py   results table and comparison chart
   models.py              [CLS] / mean-pooling classifiers (mean pooling used for MuRIL)
   error_analysis.py      errors by language, dataset and class

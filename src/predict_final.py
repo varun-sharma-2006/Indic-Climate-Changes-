@@ -5,8 +5,8 @@ The IDs are copied unchanged and in the same order as in input.csv; nothing is r
 Usage:
   python src/predict_final.py --input input.csv --group_id 7
   python src/predict_final.py --input input.csv --group_id 7 --model_dir models/muril_robust2 --output output_7.csv
-If models/muril_robust2 is not on this computer, --hub_repo <user>/indic-climate-stance downloads it from our
-Hugging Face Space first.
+If models/muril_robust2 is not on this computer, --hub_repo <user>/<model-repo> downloads it first
+from a Hugging Face model repository.
 """
 import config  # noqa: F401  (must come first: keeps the model cache on the project drive)
 import argparse
@@ -32,10 +32,10 @@ def get_model_dir(model_dir, hub_repo):
     if path.exists():
         return path
     if not hub_repo:
-        raise SystemExit(f"{path} not found; train it or pass --hub_repo to download it from our Hugging Face Space")
+        raise SystemExit(f"{path} not found; train it or pass --hub_repo to download it from Hugging Face")
     from huggingface_hub import snapshot_download
-    rel = path.relative_to(ROOT).as_posix()
-    snapshot_download(hub_repo, repo_type="space", allow_patterns=[f"{rel}/*"], local_dir=ROOT)
+    print(f"{path} not found: downloading the model (~0.9 GB) from https://huggingface.co/{hub_repo} ...")
+    snapshot_download(hub_repo, repo_type="model", local_dir=path)
     return path
 
 
@@ -45,7 +45,8 @@ def main():
     ap.add_argument("--group_id", required=True, help="our group id, used in the file name output_<group_id>.csv")
     ap.add_argument("--model_dir", default="models/muril_robust2")
     ap.add_argument("--output", default=None, help="default: output_<group_id>.csv next to the input file")
-    ap.add_argument("--hub_repo", default=None, help="Hugging Face Space to download the model from if it is missing")
+    ap.add_argument("--hub_repo", default=None,
+                    help="Hugging Face model repository to download the model from if it is missing")
     args = ap.parse_args()
 
     src = Path(args.input)
