@@ -198,6 +198,18 @@
     <div class="muted">English only = trained like the base paper. Translate-train = trained on English + Hindi + Bengali (our method).</div>
     <table id="restable" style="margin-top:10px"></table>
   </div>
+  <div class="card" id="goldcard" style="display:none">
+    <h2>Real YouTube comments: our 300 human-labelled gold set</h2>
+    <div class="muted">300 real comments (100 Hindi, 100 Bengali, 100 romanised) collected with the YouTube Data API v3.
+      Two of us labelled every comment independently, then agreed on a final gold label. Gemini labelled them separately
+      and was only compared with us (LLM-as-a-judge), never used as gold. Dataset: <code>data/gold/youtube_gold_300.csv</code>.</div>
+    <h3 style="margin-top:12px">Label distribution</h3>
+    <table id="golddist"></table>
+    <h3 style="margin-top:12px">Agreement (Cohen’s κ: 0 = chance, 1 = perfect)</h3>
+    <table id="goldagree"></table>
+    <h3 style="margin-top:12px">Our models on the real comments (Macro F1)</h3>
+    <table id="goldmodels"></table>
+  </div>
   <div class="grid2" id="figs"></div>
 </section>
 
@@ -298,6 +310,7 @@ function renderResults() {
     if (r.tag === "bert_en") { $("bp-hi").textContent = r.hi.toFixed(3); $("bp-bn").textContent = r.bn.toFixed(3); }
     if (r.tag === "muril_robust2") { $("our-hi").textContent = r.hi.toFixed(3); $("our-bn").textContent = r.bn.toFixed(3); }
   });
+  renderGold();
   const caps = { "model_comparison.png": "Macro F1 of every experiment", "class_distribution.png": "Class distribution per dataset",
     "length_distribution.png": "Text length per language", "cm_muril_tt_hi.png": "Confusion matrix – main model, Hindi",
     "cm_muril_tt_bn.png": "Confusion matrix – main model, Bengali" };
@@ -305,6 +318,35 @@ function renderResults() {
     const c = el("div", { class: "card" }); c.appendChild(el("h3", {}, caps[f] || f));
     c.appendChild(el("img", { src: API + "/figures/" + f, alt: caps[f] || f })); $("figs").appendChild(c);
   });
+}
+
+async function renderGold() {
+  // youtube_eval.json is a static file next to this page (made by src/eval_youtube.py)
+  let g;
+  try { const r = await fetch("youtube_eval.json", { cache: "no-store" }); if (!r.ok) return; g = await r.json(); }
+  catch (e) { return; }
+  const fill = (id, head, rows, mainRow) => {
+    const t = $(id); t.innerHTML = "";
+    const h = el("tr"); head.forEach(x => h.appendChild(el("th", {}, x))); t.appendChild(h);
+    rows.forEach((row, i) => {
+      const tr = el("tr", { class: i === mainRow ? "main" : "" });
+      row.forEach(x => tr.appendChild(el("td", {}, String(x)))); t.appendChild(tr);
+    });
+  };
+  const L = ["Favour", "Against", "None"], d = g.distribution;
+  const dn = { annotator_1: "Annotator 1 (Varun)", annotator_2: "Annotator 2 (Yashika)", final: "Gold label (agreed)",
+               gemini: "Gemini (LLM judge)", muril_robust2: "Final model (MuRIL robust 2)", muril_tt: "MuRIL (main)" };
+  fill("golddist", ["Who labelled", ...L], Object.keys(dn).filter(k => d[k]).map(k => [dn[k], ...L.map(l => d[k][l])]), 2);
+  const an = { "annotator_1 vs annotator_2": "Annotator 1 vs Annotator 2", "gemini vs annotator_1": "Gemini vs Annotator 1",
+               "gemini vs annotator_2": "Gemini vs Annotator 2", "gemini vs final": "Gemini vs gold label" };
+  fill("goldagree", ["Pair", "Same label", "κ"], Object.keys(an).filter(k => g.agreement[k]).map(k =>
+    [an[k], (100 * g.agreement[k].accuracy).toFixed(1) + "%", g.agreement[k].kappa.toFixed(3)]), 0);
+  const mn = { muril_tt: "MuRIL (main)", muril_robust2: "MuRIL robust 2 (final model)" };
+  fill("goldmodels", ["Model", "All 300", "Hindi", "Bengali", "Romanised", "Against F1"],
+    Object.keys(mn).filter(k => g.models[k]).map(k => { const m = g.models[k];
+      return [mn[k], m.all.macro_f1.toFixed(3), m.hi.macro_f1.toFixed(3), m.bn.macro_f1.toFixed(3),
+              m.roman.macro_f1.toFixed(3), m.all.per_class_f1.Against.toFixed(2)]; }), 1);
+  $("goldcard").style.display = "";
 }
 
 function barRow(label, frac, valueText, color, labelWidth = 90) {

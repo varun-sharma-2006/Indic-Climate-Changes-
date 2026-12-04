@@ -105,7 +105,7 @@ def index():
     return send_from_directory(app.static_folder, "index.html")
 
 
-@app.get("/<any('config.js', 'label.html', 'label'):name>")
+@app.get("/<any('config.js', 'label.html', 'label', 'youtube_eval.json'):name>")
 def static_page(name):
     return send_from_directory(app.static_folder, "label.html" if name == "label" else name)
 

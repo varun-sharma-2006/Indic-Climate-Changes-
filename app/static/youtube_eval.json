@@ -1,0 +1,176 @@
+{
+  "n_comments": 300,
+  "reference": "final",
+  "distribution": {
+    "annotator_1": {
+      "Favour": 103,
+      "Against": 7,
+      "None": 190
+    },
+    "annotator_2": {
+      "Favour": 94,
+      "Against": 18,
+      "None": 188
+    },
+    "final": {
+      "Favour": 97,
+      "Against": 12,
+      "None": 191
+    },
+    "gemini": {
+      "Favour": 89,
+      "Against": 11,
+      "None": 200
+    },
+    "muril_robust2": {
+      "Favour": 92,
+      "Against": 27,
+      "None": 181
+    },
+    "muril_tt": {
+      "Favour": 128,
+      "Against": 13,
+      "None": 159
+    }
+  },
+  "agreement": {
+    "annotator_1 vs annotator_2": {
+      "n": 300,
+      "accuracy": 0.8733,
+      "macro_f1": 0.746,
+      "kappa": 0.7437,
+      "per_class_f1": {
+        "Favour": 0.8426,
+        "Against": 0.48,
+        "None": 0.9153
+      }
+    },
+    "gemini vs annotator_1": {
+      "n": 300,
+      "accuracy": 0.8733,
+      "macro_f1": 0.7638,
+      "kappa": 0.7334,
+      "per_class_f1": {
+        "Favour": 0.8229,
+        "Against": 0.5556,
+        "None": 0.9128
+      }
+    },
+    "gemini vs annotator_2": {
+      "n": 300,
+      "accuracy": 0.8967,
+      "macro_f1": 0.767,
+      "kappa": 0.7878,
+      "per_class_f1": {
+        "Favour": 0.8852,
+        "Against": 0.4828,
+        "None": 0.933
+      }
+    },
+    "gemini vs final": {
+      "n": 300,
+      "accuracy": 0.9033,
+      "macro_f1": 0.8071,
+      "kappa": 0.7978,
+      "per_class_f1": {
+        "Favour": 0.8817,
+        "Against": 0.6087,
+        "None": 0.9309
+      }
+    }
+  },
+  "models": {
+    "muril_robust2": {
+      "all": {
+        "n": 300,
+        "accuracy": 0.7433,
+        "macro_f1": 0.5872,
+        "kappa": 0.4998,
+        "per_class_f1": {
+          "Favour": 0.6772,
+          "Against": 0.2564,
+          "None": 0.828
+        }
+      },
+      "hi": {
+        "n": 100,
+        "accuracy": 0.58,
+        "macro_f1": 0.4806,
+        "kappa": 0.2858,
+        "per_class_f1": {
+          "Favour": 0.6598,
+          "Against": 0.2105,
+          "None": 0.5714
+        }
+      },
+      "bn": {
+        "n": 100,
+        "accuracy": 0.85,
+        "macro_f1": 0.7066,
+        "kappa": 0.675,
+        "per_class_f1": {
+          "Favour": 0.7636,
+          "Against": 0.4444,
+          "None": 0.9118
+        }
+      },
+      "roman": {
+        "n": 100,
+        "accuracy": 0.8,
+        "macro_f1": 0.557,
+        "kappa": 0.4828,
+        "per_class_f1": {
+          "Favour": 0.5946,
+          "Against": 0.1818,
+          "None": 0.8947
+        }
+      }
+    },
+    "muril_tt": {
+      "all": {
+        "n": 300,
+        "accuracy": 0.7233,
+        "macro_f1": 0.567,
+        "kappa": 0.4709,
+        "per_class_f1": {
+          "Favour": 0.6667,
+          "Against": 0.24,
+          "None": 0.7943
+        }
+      },
+      "hi": {
+        "n": 100,
+        "accuracy": 0.72,
+        "macro_f1": 0.5741,
+        "kappa": 0.4762,
+        "per_class_f1": {
+          "Favour": 0.7664,
+          "Against": 0.25,
+          "None": 0.7059
+        }
+      },
+      "bn": {
+        "n": 100,
+        "accuracy": 0.76,
+        "macro_f1": 0.6466,
+        "kappa": 0.5333,
+        "per_class_f1": {
+          "Favour": 0.6567,
+          "Against": 0.4444,
+          "None": 0.8387
+        }
+      },
+      "roman": {
+        "n": 100,
+        "accuracy": 0.69,
+        "macro_f1": 0.4264,
+        "kappa": 0.2999,
+        "per_class_f1": {
+          "Favour": 0.4706,
+          "Against": 0.0,
+          "None": 0.8085
+        }
+      }
+    }
+  }
+}
